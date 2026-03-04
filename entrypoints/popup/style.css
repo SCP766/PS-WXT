@@ -1,0 +1,12 @@
+@import "../../assets/tailwind.css";
+
+@font-face {
+  font-family: "Octin Prison";
+  src: url("/fonts/OctinPrisonRg.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+.font-prison {
+  font-family: "Octin Prison", sans-serif;
+}
