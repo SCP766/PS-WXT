@@ -1,0 +1,38 @@
+import { storage } from "@/src/utility/storage";
+import { BOSSFIGHT_SAVED_USERS_STORAGE_KEY } from "../constants";
+import { SavedUser } from "@/src/types/saved-user";
+
+export const bossfightStorage = {
+  async getSavedUsers(): Promise<SavedUser[]> {
+    return (await storage.get<SavedUser[]>(BOSSFIGHT_SAVED_USERS_STORAGE_KEY)) ?? [];
+  },
+
+  async setSavedUsers(users: SavedUser[]): Promise<void> {
+    await storage.set(BOSSFIGHT_SAVED_USERS_STORAGE_KEY, users);
+  },
+
+  async addUser(user: SavedUser): Promise<void> {
+    const current = await this.getSavedUsers();
+    if (current.some((u) => u.id === user.id)) return;
+    await this.setSavedUsers([...current, user]);
+  },
+
+  async removeUser(index: number): Promise<void> {
+    const current = await this.getSavedUsers();
+    current.splice(index, 1);
+    await this.setSavedUsers(current);
+  },
+
+  async toggleFavourite(index: number): Promise<void> {
+    const current = await this.getSavedUsers();
+    current[index].favourite = !current[index].favourite;
+    await this.setSavedUsers(current);
+  },
+
+  async reorderUser(fromIndex: number, toIndex: number): Promise<void> {
+    const current = await this.getSavedUsers();
+    const [moved] = current.splice(fromIndex, 1);
+    current.splice(toIndex, 0, moved);
+    await this.setSavedUsers(current);
+  },
+};
