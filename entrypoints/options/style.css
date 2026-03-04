@@ -1,0 +1,38 @@
+@import "../../assets/tailwind.css";
+
+@font-face {
+  font-family: "Octin Prison";
+  src: url("/fonts/OctinPrisonRg.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+.font-prison {
+  font-family: "Octin Prison", sans-serif;
+}
+
+*::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #4a4a3a;
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #96926f;
+  border-radius: 4px;
+  border: 2px solid #4a4a3a;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #a8a47d;
+}
+
+/* For Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #96926f #4a4a3a;
+}
