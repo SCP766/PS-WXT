@@ -10,7 +10,9 @@ function getElements(): {
   inviteParagraph: HTMLElement;
 } | null {
   const inputField = document.getElementById("theirid") as HTMLInputElement;
-  const inviteBtn = document.getElementById("invitebutton") as HTMLButtonElement;
+  const inviteBtn = document.getElementById(
+    "invitebutton",
+  ) as HTMLButtonElement;
   const inviteForm = inviteBtn?.closest("form");
   const inviteParagraph = inviteForm?.querySelector("p") as HTMLElement;
 
@@ -19,7 +21,6 @@ function getElements(): {
 }
 
 async function renderSavedUsers(): Promise<void> {
-
   const els = getElements();
   if (!els) return;
   const { inviteParagraph } = els;
@@ -44,7 +45,9 @@ async function renderSavedUsers(): Promise<void> {
     inviteParagraph.insertAdjacentElement("afterend", container);
   }
 
-  const tbody = document.getElementById("savedUsersBody") as HTMLTableSectionElement;
+  const tbody = document.getElementById(
+    "savedUsersBody",
+  ) as HTMLTableSectionElement;
   tbody.innerHTML = "";
 
   const savedUsers = await bossfightStorage.getSavedUsers();
@@ -52,7 +55,7 @@ async function renderSavedUsers(): Promise<void> {
   const sorted = [
     ...savedUsers.filter((u) => u.favourite),
     ...savedUsers.filter((u) => !u.favourite),
-  ]
+  ];
 
   if (sorted.length === 0) {
     const row = document.createElement("tr");
@@ -93,7 +96,7 @@ async function renderSavedUsers(): Promise<void> {
       e.preventDefault();
       const index = parseInt(
         (e.currentTarget as HTMLAnchorElement).dataset.remove ?? "0",
-        10
+        10,
       );
       await bossfightStorage.removeUser(index);
       await renderSavedUsers();
@@ -109,10 +112,16 @@ function inviteUser(userId: string): void {
   inputField.value = userId;
   inputField.dispatchEvent(new Event("blur", { bubbles: true }));
 
+  const MAX_WAIT_MS = 5000;
+  const start = Date.now();
+
   const interval = setInterval(() => {
     if (!inviteBtn.disabled) {
       inviteBtn.click();
       clearInterval(interval);
+    } else if (Date.now() - start > MAX_WAIT_MS) {
+      clearInterval(interval);
+      console.warn("[bossfight] inviteUser timed out waiting for button");
     }
   }, 150);
 }
@@ -126,27 +135,36 @@ async function saveAfterAjax(userId: string): Promise<void> {
   inputField.dispatchEvent(new Event("blur", { bubbles: true }));
 
   await new Promise<void>((resolve) => {
+    const MAX_WAIT_MS = 5000;
+    const start = Date.now();
+
     const interval = setInterval(() => {
       const usernameEl = document.querySelector<HTMLElement>(
-        "#usernameContainer .username"
+        "#usernameContainer .username",
       );
       if (usernameEl) {
         clearInterval(interval);
+        resolve();
+      } else if (Date.now() - start > MAX_WAIT_MS) {
+        clearInterval(interval);
+        console.warn(
+          "[bossfight] saveAfterAjax timed out waiting for username",
+        );
         resolve();
       }
     }, 150);
   });
 
   const usernameEl = document.querySelector<HTMLElement>(
-    "#usernameContainer .username"
+    "#usernameContainer .username",
   );
   if (!usernameEl) return;
 
   await bossfightStorage.addUser({
-  id: userId,
-  html: sanitizeUserHtml(usernameEl.outerHTML),
-  favourite: false,
-});
+    id: userId,
+    html: sanitizeUserHtml(usernameEl.outerHTML),
+    favourite: false,
+  });
   await renderSavedUsers();
 }
 
@@ -185,7 +203,9 @@ function removeBossfightQuickInvite(): void {
 }
 
 export async function setup(): Promise<void> {
-  const enabled = await storage.get<boolean>(BOSSFIGHT_QUICK_INVITE_STORAGE_KEY);
+  const enabled = await storage.get<boolean>(
+    BOSSFIGHT_QUICK_INVITE_STORAGE_KEY,
+  );
   if (!enabled) return;
   initBossfightQuickInvite();
 }
