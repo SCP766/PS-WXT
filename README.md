@@ -12,15 +12,11 @@ A browser extension for [PrisonStruggle](https://prisonstruggle.com) and [JailSt
 
 Automatically displays answers to drug clues on `buydrugs.php`. Manage your clue database from the settings page — add, edit, delete, import and export clues.
 
-![Shady Hints Screenshot](docs/screenshots/shady-hints.png)
-
 ---
 
 ### 🧮 PMC Calc
 
 Adds a sell quantity selector and point calculator to your PMC inventory table. Configure your Point per Awake rate from the settings page.
-
-![PMC Calc Screenshot](docs/screenshots/pmc-calc.png)
 
 ---
 
@@ -28,7 +24,6 @@ Adds a sell quantity selector and point calculator to your PMC inventory table. 
 
 Makes the enemy list table sortable by any column. Also adds a toggle button to hide non-attackable players.
 
-![Enemy Sorting Screenshot](docs/screenshots/enemy-sorting.png)
 
 ---
 
@@ -36,7 +31,6 @@ Makes the enemy list table sortable by any column. Also adds a toggle button to 
 
 Adds a Save & Invite button to boss fights so you can quickly re-invite your regular crew. Manage, reorder, and favourite saved users from the settings page.
 
-![Bossfight Invite Manager Screenshot](docs/screenshots/bossfight-invite.png)
 
 ---
 
@@ -44,7 +38,6 @@ Adds a Save & Invite button to boss fights so you can quickly re-invite your reg
 
 Replaces Police Bus links on the boss fight page with instant travel — no redirect to `bus.php` required.
 
-![Boss Quick Travel Screenshot](docs/screenshots/boss-quick-travel.png)
 
 ---
 
