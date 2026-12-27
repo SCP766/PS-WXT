@@ -1,5 +1,5 @@
 import { type Cleanup, runWhileEnabled } from "@/src/utility/run-while-enabled";
-import { SavedUser } from "@/src/types/saved-user";
+import type { SavedUser } from "@/src/types/saved-user";
 import { BOSSFIGHT_QUICK_INVITE_STORAGE_KEY } from "../constants";
 import { bossfightStorage } from "../utility/bossfight_storage";
 import { sanitizeUserHtml } from "../utility/sanitize_user_html";

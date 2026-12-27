@@ -1,11 +1,18 @@
-import { ClueEntry } from "@/src/types/clue-entry";
+import type { ClueEntry } from "@/src/types/clue-entry";
+import bundledClues from "../clues.json";
 import { CLUE_ANSWERS_STORAGE_KEYS } from "../constants";
 import { storage } from "@/src/utility/storage";
+import { parseClues } from "./parse_clues";
 
 export const shadyHintsStorage = {
+  /**
+   * Nothing is stored until the player changes the list, so until then they
+   * get the built-in clues, including any that a later release adds.
+   */
   async getClueAnswers(): Promise<Array<ClueEntry>> {
     return (
-      (await storage.get<Array<ClueEntry>>(CLUE_ANSWERS_STORAGE_KEYS)) ?? []
+      (await storage.get<Array<ClueEntry>>(CLUE_ANSWERS_STORAGE_KEYS)) ??
+      parseClues(bundledClues)
     );
   },
 

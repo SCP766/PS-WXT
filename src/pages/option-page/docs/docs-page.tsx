@@ -13,8 +13,8 @@ const features = [
       "Automatically displays the answer to drug clues on the buy drugs page. Manage your clue database from the settings page — add, edit, delete, import and export clues.",
     steps: [
       "Enable Shady Hints from the popup.",
-      "Visit the Shady Hints settings page to import your clue database.",
       "Navigate to buydrugs.php — answers will appear automatically beneath each clue.",
+      "Optionally add, edit or import clues in the Shady Hints settings page. The built-in list is already loaded.",
     ],
   },
   {
@@ -74,7 +74,7 @@ const faqs = [
   },
   {
     q: "My clues aren't showing on buydrugs.php.",
-    a: "Make sure you have imported a clue database in the Shady Hints settings page. The feature won't show anything if the clue list is empty.",
+    a: "Only clues in your list get an answer. Check the Shady Hints settings page: if the clue is missing, add it, and if the list is empty, import a clue file.",
   },
   {
     q: "Saved boss users lost their images.",
@@ -87,6 +87,13 @@ const faqs = [
 ];
 
 const changelog = [
+  {
+    version: "1.1.0",
+    date: "2026-12-27",
+    changes: [
+      "Shady Hints works right after installing: the built-in clues are already loaded.",
+    ],
+  },
   {
     version: "1.0.3",
     date: "2026-12-27",

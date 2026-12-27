@@ -27,7 +27,7 @@ import {
 import { faStar as faStarRegular } from "@fortawesome/free-regular-svg-icons";
 import { bossfightStorage } from "../utility/bossfight_storage";
 import { sanitizeUserHtml } from "../utility/sanitize_user_html";
-import { SavedUser } from "@/src/types/saved-user";
+import type { SavedUser } from "@/src/types/saved-user";
 
 export const BossfightQuickInviteSettingsPage = () => {
   const [savedUsers, setSavedUsers] = useState<SavedUser[]>([]);
@@ -68,8 +68,8 @@ export const BossfightQuickInviteSettingsPage = () => {
     await loadUsers();
   };
 
-  const handleToggleFavourite = async (index: number): Promise<void> => {
-    await bossfightStorage.toggleFavourite(index);
+  const handleToggleFavourite = async (id: string): Promise<void> => {
+    await bossfightStorage.toggleFavourite(id);
     await loadUsers();
   };
 
@@ -172,7 +172,7 @@ export const BossfightQuickInviteSettingsPage = () => {
                       label="Favourite"
                       aria-pressed={user.favourite}
                       style={{ color: user.favourite ? "gold" : undefined }}
-                      onClick={() => handleToggleFavourite(index)}
+                      onClick={() => handleToggleFavourite(user.id)}
                     />
                   </PSTableCell>
                   <PSTableCell>

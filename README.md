@@ -1,185 +1,156 @@
+<div align="center">
+
+<img src="public/icon/96.png" alt="" width="96" />
+
 # Prisonsnuggle
 
-A browser extension for [PrisonStruggle](https://prisonstruggle.com) and [JailStruggle](https://jailstruggle.com) that adds quality-of-life features to improve your gameplay experience.
+**Quality-of-life features for [PrisonStruggle](https://prisonstruggle.com) and [JailStruggle](https://jailstruggle.com), right on the game's own pages.**
 
-> Built with [WXT](https://wxt.dev), React, TypeScript, and Tailwind CSS.
+[![Build](https://img.shields.io/github/actions/workflow/status/SCP766/PS-WXT/ci.yml?branch=main&label=build)](https://github.com/SCP766/PS-WXT/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/SCP766/PS-WXT)](https://github.com/SCP766/PS-WXT/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/SCP766/PS-WXT/total)](https://github.com/SCP766/PS-WXT/releases)
+[![Last commit](https://img.shields.io/github/last-commit/SCP766/PS-WXT)](https://github.com/SCP766/PS-WXT/commits/main)
+[![Issues](https://img.shields.io/github/issues/SCP766/PS-WXT)](https://github.com/SCP766/PS-WXT/issues)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 
----
+[![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-4285F4?logo=googlechrome&logoColor=white)](#install)
+[![Firefox](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#install)
+[![WXT](https://img.shields.io/badge/WXT-0.21-67D55E?logo=wxt&logoColor=white)](https://wxt.dev)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Tested with Vitest](https://img.shields.io/badge/tested_with-Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev)
+
+[Features](#features) · [Install](#install) · [Privacy](#privacy) · [Development](#development) · [Contributing](#contributing)
+
+[Report a bug](https://github.com/SCP766/PS-WXT/issues/new) · [Request a feature](https://github.com/SCP766/PS-WXT/issues/new)
+
+<br />
+
+<img src="docs/images/popup.png" alt="The popup, with a switch for each of the five features" width="275" />
+
+<br />
+<br />
+
+<img src="docs/images/clues.png" alt="The Shady Hints settings page, listing clues with their answer, cost and location" width="760" />
+
+</div>
 
 ## Features
 
-### 🔍 Shady Hints
+Switch each one on from the popup. Changes apply right away, with no refresh.
 
-Automatically displays answers to drug clues on `buydrugs.php`. Manage your clue database from the settings page — add, edit, delete, import and export clues.
+|     | Feature | Where | What it does |
+| :-: | --- | --- | --- |
+| 🔍 | **Shady Hints** | `buydrugs.php` | Shows the answer under each drug clue. Comes with 119 clues, and you can add, edit, import and export your own. |
+| 🧮 | **PMC Calc** | `inventory.php` | Pick how many of each item to sell and see the total awake and points, at your own rate. |
+| 📋 | **Enemy Sorting** | `peeps.php` | Sort your enemy list by any column, and hide the players you can't attack. |
+| ⚔️ | **Bossfight Invite Manager** | `boss.php` | Save players as you invite them, then invite your regular crew in one click. Favourites stay on top. |
+| 🚌 | **Boss Quick Travel** | `boss.php` | Turns the Police Bus link into instant travel to the boss's prison. |
 
----
+## Install
 
-### 🧮 PMC Calc
+Download the zip for your browser from the [latest release](https://github.com/SCP766/PS-WXT/releases/latest).
 
-Adds a sell quantity selector and point calculator to your PMC inventory table. Configure your Point per Awake rate from the settings page.
+<details open>
+<summary><b>Chrome, Edge, Brave and other Chromium browsers</b></summary>
 
----
+1. Extract the Chrome zip to a folder you'll keep.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose that folder.
 
-### 📋 Enemy Sorting
+</details>
 
-Makes the enemy list table sortable by any column. Also adds a toggle button to hide non-attackable players.
+<details>
+<summary><b>Firefox 140 or later</b></summary>
 
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on** and choose the Firefox zip.
 
----
+Firefox removes temporary add-ons when it closes, so repeat this after a restart.
 
-### ⚔️ Bossfight Invite Manager
+</details>
 
-Adds a Save & Invite button to boss fights so you can quickly re-invite your regular crew. Manage, reorder, and favourite saved users from the settings page.
+After installing or updating, reload any game tabs that were already open.
 
+## Privacy
 
----
+Your clues, saved players and settings stay in your browser. The extension has
+no server and no tracking. It only runs on the game pages listed above, and
+storage is the only permission it asks for.
 
-### 🚌 Boss Quick Travel
+## Development
 
-Replaces Police Bus links on the boss fight page with instant travel — no redirect to `bus.php` required.
-
-
----
-
-## Installation
-
-### From Release (recommended)
-
-1. Download the latest `.zip` from the [Releases](https://github.com/SCP766/prisonsnuggle/releases) page.
-2. In Chrome, navigate to `chrome://extensions`.
-3. Enable **Developer Mode** (top right toggle).
-4. Click **Load unpacked** and select the extracted folder.
-
-### Firefox
-
-1. Download the latest `-firefox.zip` from the [Releases](https://github.com/SCP766/prisonsnuggle/releases) page.
-2. Navigate to `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on** and select the `.zip` file.
-
----
-
-## Development Setup
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org) v18 or higher
-- npm v9 or higher
-
-### Getting Started
+You need [Node.js](https://nodejs.org) 22 or later.
 
 ```bash
-# Clone the repository
-git clone https://github.com/SCP766/prisonsnuggle.git
-cd prisonsnuggle
-
-# Install dependencies
+git clone https://github.com/SCP766/PS-WXT.git
+cd PS-WXT
 npm install
-
-# Start development server (Chrome)
 npm run dev
-
-# Start development server (Firefox)
-npm run dev:firefox
 ```
 
-### Building
+Then load `.output/chrome-mv3-dev` as an unpacked extension. It reloads as you
+edit. To have the browser open by itself, run `npm install --no-save web-ext`.
 
-```bash
-# Build for Chrome
-npm run build
+| Command | What it does |
+| --- | --- |
+| `npm run dev` / `dev:firefox` | Development build that reloads on change |
+| `npm run build` / `build:firefox` | Production build in `.output/` |
+| `npm run zip` / `zip:firefox` | Production build, zipped for a release |
+| `npm test` | Runs the tests |
+| `npm run test:e2e` | Builds the extension and tests it in Chromium (first run `npx playwright install chromium`) |
+| `npm run compile` | Checks the types |
 
-# Build for Firefox
-npm run build:firefox
+Built with [WXT](https://wxt.dev), [React 19](https://react.dev),
+[TypeScript](https://www.typescriptlang.org),
+[Tailwind CSS 4](https://tailwindcss.com) and [Vitest](https://vitest.dev).
 
-# Type-check and test
-npm run compile
-npm test
-
-# Package as zip for distribution
-npm run zip
-npm run zip:firefox
-```
-
-### Project Structure
+### Project structure
 
 ```
-prisonsnuggle/
-├── entrypoints/          # WXT entrypoints (content scripts, background, popup, options)
+PS-WXT/
+├── entrypoints/          # What the browser loads: content scripts, popup, options page
 ├── src/
-│   ├── components/       # Shared UI components (PSButton, PSInput, PSTable, etc.)
-│   ├── features/         # Feature modules
-│   │   ├── shady-hints/
-│   │   ├── pmc-calc/
-│   │   ├── enemy-sorting/
-│   │   ├── bossfight-quick-invite/
-│   │   └── boss-quick-travel/
-│   ├── pages/            # Options page routes
-│   ├── types/            # Shared TypeScript types
-│   └── utility/          # Shared utilities (storage, etc.)
-├── assets/               # Images, fonts
-├── public/               # Static assets
-├── tests/                # Vitest tests (npm test)
-├── docs/patch-notes/     # What changed in each release
-├── wxt.config.ts         # WXT configuration
-└── package.json
+│   ├── components/       # Shared UI (PSButton, PSTable, PSFeatureToggle…)
+│   ├── features/         # One folder per feature
+│   ├── pages/            # Popup and options pages
+│   ├── types/            # Shared types
+│   └── utility/          # Storage, page matching, runWhileEnabled
+├── tests/                # Vitest tests
+├── e2e/                  # Playwright tests of the built extension, on mock game pages
+├── docs/                 # Patch notes and images
+├── assets/               # Images bundled into the pages
+└── public/               # Files copied as they are: icons and font
 ```
-
-### Tech Stack
-
-| Tool                                           | Purpose                     |
-| ---------------------------------------------- | --------------------------- |
-| [WXT](https://wxt.dev)                         | Browser extension framework |
-| [React 19](https://react.dev)                  | UI                          |
-| [TypeScript 5](https://www.typescriptlang.org) | Type safety                 |
-| [Tailwind CSS 4](https://tailwindcss.com)      | Styling                     |
-| [React Hook Form](https://react-hook-form.com) | Form management             |
-| [TanStack Table](https://tanstack.com/table)   | Data tables                 |
-| [Font Awesome](https://fontawesome.com)        | Icons                       |
-
----
 
 ## Contributing
 
-Contributions are welcome! Please follow the existing architecture:
+Pull requests are welcome. A feature lives in `src/features/<name>/`:
 
-- **Route → Service → Repository** layering where applicable.
-- All new features go under `src/features/<feature-name>/` with the following structure:
-  ```
-  src/features/<feature-name>/
-  ├── constants.ts
-  ├── types.ts                  (if needed)
-  ├── content-scripts/          (DOM injection logic)
-  ├── utility/                  (storage, helpers)
-  └── pages/                    (toggle + optional settings page)
-  ```
-- Content scripts export a `setup(): Promise<void>` function and are registered via `entrypoints/<name>.content.ts`.
-- `setup()` calls `runWhileEnabled(storageKey, enable)`. `enable` changes the page and returns a function that undoes every change, so the popup toggle works without a refresh.
-- HTML that comes from the game or an imported file goes through `sanitizeUserHtml` or is escaped before it reaches the page.
-- Use `browser.storage.local` via the shared `storage` utility — never `localStorage`.
-- No `print()` / `console.log` in production code.
-- All functions must have explicit return types.
-- Custom exceptions should never be raised as HTTP exceptions in content scripts.
+```
+src/features/<name>/
+├── constants.ts          # Storage keys
+├── content-scripts/      # What it does to the game page
+├── utility/              # Storage and helpers
+└── pages/                # Popup switch and optional settings page
+```
 
-### Submitting a PR
+- **Start from `runWhileEnabled(storageKey, enable)`.** The content script exports `setup()`, which calls it. `enable` changes the page and returns a function that undoes every change, so switching off works without a refresh.
+- **Never put raw HTML on the page.** Anything from the game or an imported file goes through `sanitizeUserHtml` or is escaped first.
+- **Store data with the shared `storage` utility**, not `localStorage`.
+- **Give functions explicit return types**, and leave no `console.log` behind.
+- **Add a test**, and check that `npm test` and `npm run compile` pass. GitHub runs them on every pull request, along with both builds and the browser tests.
 
-1. Fork the repository.
-2. Create a branch: `git checkout -b feature/my-feature`.
-3. Commit your changes: `git commit -m 'feat: add my feature'`.
-4. Push to your fork: `git push origin feature/my-feature`.
-5. Open a Pull Request against `main`.
-
----
-
-## License
-
-[GPL-3.0](LICENSE)
-
----
+Branch from `main` (`git checkout -b feat/my-feature`), then open a pull
+request. Releases are listed in the [changelog](CHANGELOG.md).
 
 ## Credits
 
-| Name                    | Role               |
-| ----------------------- | ------------------ |
-| nickka[45] a.k.a SCP766 | Author & Developer |
-| kobiadler               | Clue Contributor   |
-| SmoothFacts             | Clue Contributor   |
+- **nickka[45]**, also known as SCP766: author and developer
+- **kobiadler** and **SmoothFacts**: clue contributors
+
+## License
+
+[GPL-3.0](LICENSE). This is a fan project and isn't affiliated with PrisonStruggle or JailStruggle.

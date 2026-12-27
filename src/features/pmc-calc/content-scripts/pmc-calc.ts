@@ -26,14 +26,14 @@ async function enablePmcCalc(): Promise<Cleanup> {
     const cells = row.querySelectorAll("td");
     const bonusCell = cells[cells.length - 4];
     const quantityCell = cells[cells.length - 3];
-    const awakeMatch = bonusCell?.textContent?.match(/\+(\d+)\s+Awake/);
-    if (!awakeMatch || !quantityCell) return;
+    const awake = bonusCell?.textContent?.match(/\+(\d+)\s+Awake/)?.[1];
+    if (!awake || !quantityCell) return;
 
     const sellCell = createSellCell(
-      parseInt(awakeMatch[1], 10),
+      parseInt(awake, 10),
       parseInt(quantityCell.textContent?.replace(/[^\d]/g, "") || "0", 10),
     );
-    row.insertBefore(sellCell, cells[cells.length - 1]);
+    row.insertBefore(sellCell, cells[cells.length - 1] ?? null);
     added.push(sellCell);
   });
 

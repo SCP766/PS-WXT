@@ -1,4 +1,4 @@
-import { ClueEntry } from "@/src/types/clue-entry";
+import type { ClueEntry } from "@/src/types/clue-entry";
 import { type Cleanup, runWhileEnabled } from "@/src/utility/run-while-enabled";
 import { SHADY_HINTS_ENABLED_KEY } from "../constants";
 import { shadyHintsStorage } from "../utility/clue_storage";
