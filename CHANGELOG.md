@@ -3,6 +3,12 @@
 Follows [Semantic Versioning](https://semver.org). Each release's full
 patch note is in `docs/patch-notes/`.
 
+## 1.2.0
+
+- Adds favourites to the enemy list. Players you mark with the crosshair
+  stay on top, whichever column you sort by. Reload open game tabs after updating.
+  [Patch note](docs/patch-notes/1.2.0.md)
+
 ## 1.1.0
 
 - Loads the built-in clues automatically, so Shady Hints works right after

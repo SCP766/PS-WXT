@@ -96,6 +96,27 @@ test("Enemy Sorting sorts by level", async ({ context, extension }) => {
   await expect(game.locator("td:first-child")).toHaveText(["Abe", "Bob", "Cat"]);
 });
 
+test("a favourite enemy stays on top after a reload and when sorting", async ({
+  context,
+  extension,
+}) => {
+  await extension.store({ enemySorting: true });
+  const game = await context.newPage();
+  await game.goto("https://prisonstruggle.com/peeps.php");
+  const names = game.locator("td:first-child");
+
+  await game
+    .getByRole("row", { name: "Cat" })
+    .getByRole("button", { name: "Favourite" })
+    .click();
+  await expect(names).toHaveText(["Cat", "Bob", "Abe"]);
+
+  await game.reload();
+  await expect(names).toHaveText(["Cat", "Bob", "Abe"]);
+  await game.getByText("Level").click();
+  await expect(names).toHaveText(["Cat", "Abe", "Bob"]);
+});
+
 test("Boss Quick Travel stays on the player's site", async ({
   context,
   extension,

@@ -34,10 +34,11 @@ const features = [
     name: "Enemy Sorting",
     page: "peeps.php?action=enemies",
     description:
-      "Makes the enemy list table sortable by any column. Also adds a toggle button to hide non-attackable players.",
+      "Makes the enemy list table sortable by any column. Mark players with the crosshair to keep them on top, and use the toggle button to hide non-attackable players.",
     steps: [
       "Enable Enemy Sorting from the popup.",
       "Navigate to your enemies page.",
+      "Click the crosshair next to a player to keep them at the top of the list.",
       "Click any column header to sort. Use the Hide Non-Attackable button to filter the list.",
     ],
   },
@@ -87,6 +88,13 @@ const faqs = [
 ];
 
 const changelog = [
+  {
+    version: "1.2.0",
+    date: "2026-12-27",
+    changes: [
+      "Mark players in the enemy list with the crosshair to keep them on top, whichever column you sort by.",
+    ],
+  },
   {
     version: "1.1.0",
     date: "2026-12-27",
