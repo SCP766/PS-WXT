@@ -6,6 +6,7 @@
 
 **Quality-of-life features for [PrisonStruggle](https://prisonstruggle.com) and [JailStruggle](https://jailstruggle.com), right on the game's own pages.**
 
+[![Build](https://img.shields.io/github/actions/workflow/status/SCP766/PS-WXT/ci.yml?branch=main&label=build)](https://github.com/SCP766/PS-WXT/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/SCP766/PS-WXT)](https://github.com/SCP766/PS-WXT/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/SCP766/PS-WXT/total)](https://github.com/SCP766/PS-WXT/releases)
 [![Last commit](https://img.shields.io/github/last-commit/SCP766/PS-WXT)](https://github.com/SCP766/PS-WXT/commits/main)
@@ -138,7 +139,7 @@ src/features/<name>/
 - **Never put raw HTML on the page.** Anything from the game or an imported file goes through `sanitizeUserHtml` or is escaped first.
 - **Store data with the shared `storage` utility**, not `localStorage`.
 - **Give functions explicit return types**, and leave no `console.log` behind.
-- **Add a test**, and check that `npm test` and `npm run compile` pass.
+- **Add a test**, and check that `npm test` and `npm run compile` pass. GitHub runs them on every pull request, along with both builds.
 
 Branch from `main` (`git checkout -b feat/my-feature`), then open a pull
 request. Releases are listed in the [changelog](CHANGELOG.md).
