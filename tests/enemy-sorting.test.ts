@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 import { query, settle, toggle } from "./helpers";
 
@@ -134,4 +134,13 @@ test.each([
   );
   document.body.innerHTML = `<table><tr><td>${html}</td></tr></table>`;
   expect(playerId(query<HTMLTableRowElement>("tr"))).toBe(expected);
+});
+
+test("every player gets a marker in Firefox, which can't loop over a URL's parameters", async () => {
+  // What a Firefox content script gets back: an object it isn't allowed to loop.
+  vi.spyOn(URLSearchParams.prototype, "values").mockReturnValue(
+    {} as ReturnType<URLSearchParams["values"]>,
+  );
+  await start();
+  expect(document.querySelectorAll(".enemy-favourite-btn")).toHaveLength(3);
 });

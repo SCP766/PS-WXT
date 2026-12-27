@@ -82,6 +82,11 @@ const faqs = [
 
 const changelog = [
   {
+    version: "1.3.2",
+    date: "2026-12-27",
+    changes: ["The crosshair in the enemy list works in Firefox."],
+  },
+  {
     version: "1.3.1",
     date: "2026-12-27",
     changes: [
