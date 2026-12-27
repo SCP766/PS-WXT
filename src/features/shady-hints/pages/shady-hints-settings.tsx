@@ -1,16 +1,5 @@
 import { useForm } from "react-hook-form";
-import { useState, useEffect, use } from "react";
-import {
-  useReactTable,
-  getCoreRowModel,
-  getSortedRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  ColumnDef,
-  flexRender,
-  SortingState,
-  ColumnFiltersState,
-} from "@tanstack/react-table";
+import { useState, useEffect } from "react";
 import { PSHeaderBar } from "@/src/components/header-bar";
 import {
   PSTable,
@@ -20,14 +9,7 @@ import {
   PSTableHeader,
   PSTableRow,
 } from "@/src/components/table";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faTrash,
-  faPencil,
-  faSort,
-  faSortUp,
-  faSortDown,
-} from "@fortawesome/free-solid-svg-icons";
+import { faTrash, faPencil } from "@fortawesome/free-solid-svg-icons";
 import { ClueEntry } from "@/src/types/clue-entry";
 import { shadyHintsStorage } from "../utility/clue_storage";
 import {
@@ -39,6 +21,7 @@ import {
   PSDialogTitle,
 } from "@/src/components/dialog";
 import { PSButton } from "@/src/components/button";
+import { PSIconButton } from "@/src/components/icon-button";
 import { PSInput } from "@/src/components/input";
 import { exportClues } from "../utility/export_clues";
 import { importClues } from "../utility/import_clues";
@@ -65,9 +48,6 @@ export const ShadyHintsSettingsPage = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [editingClue, setEditingClue] = useState<string | null>(null);
   const [clueToDelete, setClueToDelete] = useState<string | null>(null);
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [globalFilter, setGlobalFilter] = useState<string>("");
 
   const {
     register,
@@ -86,29 +66,6 @@ export const ShadyHintsSettingsPage = () => {
     const clueAnswers = await shadyHintsStorage.getClueAnswers();
     setClues(clueAnswers);
   };
-
-  const columns: ColumnDef<ClueEntry>[] = [
-    {
-      accessorKey: "clue",
-      header: "Clue",
-      cell: ({ row }) => <span className="italic">{row.getValue("clue")}</span>,
-      size: 25,
-    },
-    {
-      accessorKey: "answer",
-      header: "Answer",
-      cell: ({ row }) => (
-        <span className="italic">{row.getValue("answer")}</span>
-      ),
-      size: 20,
-    },
-    {
-        accessorKey: "cost",
-        header: "Cost",
-        cell: ({ row }) => <span className="italic">{row.getValue("cost")}</span>,
-        size: 10,
-    }
-  ];
 
   const onSubmit = async (data: ClueFormData) => {
     const processedData: ClueEntry = {
@@ -130,13 +87,14 @@ export const ShadyHintsSettingsPage = () => {
     }
     setShowModal(false);
     setEditingClue(null);
-    reset();
+    reset(initialFormValues);
     loadClues();
   };
 
   const handleAdd = () => {
     setEditingClue(null);
-    reset();
+    // A bare reset() goes back to the clue that was edited last.
+    reset(initialFormValues);
     setShowModal(true);
   };
 
@@ -153,7 +111,7 @@ export const ShadyHintsSettingsPage = () => {
   const handleCancel = () => {
     setShowModal(false);
     setEditingClue(null);
-    reset();
+    reset(initialFormValues);
   };
 
   const handleDeleteClick = (clue: string) => {
@@ -261,18 +219,16 @@ export const ShadyHintsSettingsPage = () => {
                 <PSTableCell>{clue.drops.join(", ")}</PSTableCell>
                 <PSTableCell>
                   <div className="flex flex-row gap-[12px] justify-center">
-                    <span
-                      className="cursor-pointer text-[#96926f]"
+                    <PSIconButton
+                      icon={faPencil}
+                      label="Edit clue"
                       onClick={() => handleEdit(clue)}
-                    >
-                      <FontAwesomeIcon icon={faPencil} />
-                    </span>
-                    <span
-                      className="cursor-pointer text-[#96926f]"
+                    />
+                    <PSIconButton
+                      icon={faTrash}
+                      label="Delete clue"
                       onClick={() => handleDeleteClick(clue.clue)}
-                    >
-                      <FontAwesomeIcon icon={faTrash} />
-                    </span>
+                    />
                   </div>
                 </PSTableCell>
               </PSTableRow>
@@ -294,7 +250,13 @@ export const ShadyHintsSettingsPage = () => {
                 <label className="block text-sm font-medium mb-1">Clue</label>
                 <PSInput
                   type="text"
-                  {...register("clue", { required: "Clue is required" })}
+                  {...register("clue", {
+                    required: "Clue is required",
+                    validate: (value) =>
+                      value === editingClue ||
+                      !clues.some((saved) => saved.clue === value) ||
+                      "This clue is already saved",
+                  })}
                   className={`w-full p-2 ${
                     errors.clue ? "border-red-500" : ""
                   }`}

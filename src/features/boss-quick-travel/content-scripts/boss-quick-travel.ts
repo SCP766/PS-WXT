@@ -1,13 +1,12 @@
-import { storage } from "@/src/utility/storage";
+import { type Cleanup, runWhileEnabled } from "@/src/utility/run-while-enabled";
 import { BOSS_QUICK_TRAVEL_STORAGE_KEY, PRISON_MAP } from "../constants";
 
 async function travel(goValue: number, csrfToken: string): Promise<void> {
-  const body = `go=${goValue}&csrf_token=${encodeURIComponent(csrfToken)}`;
-
-  const response = await fetch("https://prisonstruggle.com/bus.php", {
+  // The session and CSRF token only work on the site the player is on.
+  const response = await fetch(new URL("/bus.php", location.origin).href, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
+    body: `go=${goValue}&csrf_token=${encodeURIComponent(csrfToken)}`,
   });
 
   if (!response.ok) {
@@ -15,85 +14,88 @@ async function travel(goValue: number, csrfToken: string): Promise<void> {
   }
 }
 
-function initBossQuickTravel(): void {
-  if (document.body.dataset.bossQuickTravelActive === "true") return;
-  document.body.dataset.bossQuickTravelActive = "true";
+/** Reads the prison from "<boss> in <prison>", even if the boss has an "in". */
+function findPrison(bossText: string): string | undefined {
+  return Object.keys(PRISON_MAP).find((name) =>
+    new RegExp(`\\bin\\s+${name}`).test(bossText),
+  );
+}
 
-  const csrfMeta = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]');
-  const csrfToken = csrfMeta?.getAttribute("content") ?? "";
+function enableBossQuickTravel(): Cleanup {
+  const csrfToken =
+    document
+      .querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
+      ?.getAttribute("content") ?? "";
+  const cleanups: Cleanup[] = [];
 
   document.querySelectorAll<HTMLTableCellElement>("td").forEach((cell) => {
-    const text = cell.innerHTML;
-    if (
-      !text.includes("You are not currently in this city") ||
-      !text.includes("Police Bus")
-    ) return;
+    if (!cell.textContent?.includes("You are not currently in this city")) {
+      return;
+    }
 
-    const row = cell.closest("tr");
-    const bossCellText = row?.querySelector(".bossCellText");
-    if (!bossCellText) return;
-
-    const match = bossCellText.textContent?.match(/in\s+(.+)/);
-    if (!match) return;
-
-    const prisonName = match[1].trim();
-    const goValue = PRISON_MAP[prisonName];
-    if (!goValue) return;
-
+    const bossText = cell
+      .closest("tr")
+      ?.querySelector(".bossCellText")?.textContent;
+    const prison = bossText ? findPrison(bossText) : undefined;
     const busLink = cell.querySelector<HTMLAnchorElement>('a[href="bus.php"]');
-    if (!busLink) return;
+    if (!prison || !busLink) return;
 
-    busLink.href = "javascript:void(0);";
-    busLink.title = `Click to instantly travel to ${prisonName}`;
-    busLink.style.fontWeight = "bold";
+    cleanups.push(makeInstant(busLink, prison, csrfToken));
+  });
+
+  return () => cleanups.forEach((cleanup) => cleanup());
+}
+
+function makeInstant(
+  busLink: HTMLAnchorElement,
+  prison: string,
+  csrfToken: string,
+): Cleanup {
+  const original = {
+    text: busLink.textContent,
+    title: busLink.title,
+    color: busLink.style.color,
+    fontWeight: busLink.style.fontWeight,
+  };
+  let travelling = false;
+
+  const showReady = (): void => {
+    busLink.textContent = original.text;
     busLink.style.color = "#4CAF50";
+  };
 
-    busLink.addEventListener("click", async (e) => {
-      e.preventDefault();
+  const onClick = async (event: MouseEvent): Promise<void> => {
+    event.preventDefault();
+    if (travelling) return;
+    travelling = true;
+    busLink.textContent = "Traveling...";
+    busLink.style.color = "#FF9800";
 
-      busLink.textContent = "Traveling...";
-      busLink.style.color = "#FF9800";
+    try {
+      await travel(PRISON_MAP[prison], csrfToken);
+      location.reload();
+    } catch (error) {
+      console.error("[boss-quick-travel] Travel failed:", error);
+      travelling = false;
+      showReady();
+      alert("Travel failed. Please try again.");
+    }
+  };
 
-      try {
-        await travel(goValue, csrfToken);
-        location.reload();
-      } catch (error) {
-        console.error("[boss-quick-travel] Travel failed:", error);
-        busLink.textContent = "Police Bus";
-        busLink.style.color = "";
-        alert("Travel failed. Please try again.");
-      }
-    });
-  });
+  showReady();
+  busLink.title = `Click to instantly travel to ${prison}`;
+  busLink.style.fontWeight = "bold";
+  busLink.addEventListener("click", onClick);
+
+  return () => {
+    busLink.removeEventListener("click", onClick);
+    busLink.textContent = original.text;
+    busLink.title = original.title;
+    busLink.style.color = original.color;
+    busLink.style.fontWeight = original.fontWeight;
+  };
 }
 
-function removeBossQuickTravel(): void {
-  document.body.dataset.bossQuickTravelActive = "false";
-
-  document.querySelectorAll<HTMLAnchorElement>('a[href="javascript:void(0);"]').forEach((link) => {
-    link.href = "bus.php";
-    link.style.fontWeight = "";
-    link.style.color = "";
-    link.title = "";
-  });
+export function setup(): Promise<void> {
+  return runWhileEnabled(BOSS_QUICK_TRAVEL_STORAGE_KEY, enableBossQuickTravel);
 }
-
-export async function setup(): Promise<void> {
-  const enabled = await storage.get<boolean>(BOSS_QUICK_TRAVEL_STORAGE_KEY);
-  if (!enabled) return;
-  initBossQuickTravel();
-}
-
-browser.runtime.onMessage.addListener((msg) => {
-  if (msg.type === "BOSS_QUICK_TRAVEL_TOGGLE") {
-    if (msg.enabled) initBossQuickTravel();
-    else removeBossQuickTravel();
-  }
-});
-
-browser.storage.onChanged.addListener((changes) => {
-  if (changes[BOSS_QUICK_TRAVEL_STORAGE_KEY]) {
-    if (changes[BOSS_QUICK_TRAVEL_STORAGE_KEY].newValue) initBossQuickTravel();
-    else removeBossQuickTravel();
-  }
-});

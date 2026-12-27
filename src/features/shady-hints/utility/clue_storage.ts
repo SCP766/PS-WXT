@@ -1,19 +1,8 @@
 import { ClueEntry } from "@/src/types/clue-entry";
-import {
-  SHADY_HINTS_STORAGE_KEYS,
-  CLUE_ANSWERS_STORAGE_KEYS,
-} from "../constants";
+import { CLUE_ANSWERS_STORAGE_KEYS } from "../constants";
 import { storage } from "@/src/utility/storage";
 
 export const shadyHintsStorage = {
-  async getEnabled(): Promise<boolean> {
-    return (await storage.get<boolean>(SHADY_HINTS_STORAGE_KEYS)) ?? false;
-  },
-
-  async setEnabled(enabled: boolean): Promise<void> {
-    await storage.set(SHADY_HINTS_STORAGE_KEYS, enabled);
-  },
-
   async getClueAnswers(): Promise<Array<ClueEntry>> {
     return (
       (await storage.get<Array<ClueEntry>>(CLUE_ANSWERS_STORAGE_KEYS)) ?? []
@@ -27,6 +16,17 @@ export const shadyHintsStorage = {
   async addClueEntry(entry: ClueEntry): Promise<void> {
     const current = await this.getClueAnswers();
     await this.setClueAnswers([...current, entry]);
+  },
+
+  /** Adds new clues and overwrites saved ones that have the same text. */
+  async mergeClueEntries(entries: Array<ClueEntry>): Promise<void> {
+    const merged = new Map<string, ClueEntry>();
+    for (const entry of await this.getClueAnswers()) {
+      // Duplicates from older imports: the first one is the one players see.
+      if (!merged.has(entry.clue)) merged.set(entry.clue, entry);
+    }
+    for (const entry of entries) merged.set(entry.clue, entry);
+    await this.setClueAnswers([...merged.values()]);
   },
 
   async updateClueEntry(

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PSHeaderBar } from "@/src/components/header-bar";
 import { PSButton } from "@/src/components/button";
+import { PSIconButton } from "@/src/components/icon-button";
 import {
   PSTable,
   PSTableBody,
@@ -17,7 +18,6 @@ import {
   PSDialogHeader,
   PSDialogTitle,
 } from "@/src/components/dialog";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faTrash,
   faStar,
@@ -26,12 +26,13 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { faStar as faStarRegular } from "@fortawesome/free-regular-svg-icons";
 import { bossfightStorage } from "../utility/bossfight_storage";
+import { sanitizeUserHtml } from "../utility/sanitize_user_html";
 import { SavedUser } from "@/src/types/saved-user";
 
 export const BossfightQuickInviteSettingsPage = () => {
   const [savedUsers, setSavedUsers] = useState<SavedUser[]>([]);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
-  const [userToDelete, setUserToDelete] = useState<number | null>(null);
+  const [userToDelete, setUserToDelete] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
@@ -43,8 +44,8 @@ export const BossfightQuickInviteSettingsPage = () => {
     setSavedUsers(users);
   };
 
-  const handleDeleteClick = (index: number): void => {
-    setUserToDelete(index);
+  const handleDeleteClick = (id: string): void => {
+    setUserToDelete(id);
     setShowDeleteConfirm(true);
   };
 
@@ -125,7 +126,7 @@ export const BossfightQuickInviteSettingsPage = () => {
         <span className="font-bold">Manage your saved boss invite users.</span>
         <span className="italic">
           Users are saved when using the Save & Invite button on boss.php.
-          Favourites are shown at the top of the list.
+          Favourites are shown at the top of the list on that page.
         </span>
       </div>
       <PSHeaderBar className="mb-[8px] mt-[8px]">Saved Users</PSHeaderBar>
@@ -158,45 +159,45 @@ export const BossfightQuickInviteSettingsPage = () => {
               savedUsers.map((user, index) => (
                 <PSTableRow key={user.id}>
                   <PSTableCell>
-                    <span 
-                    className="bossfight-username"
-                    dangerouslySetInnerHTML={{ __html: user.html }} />
+                    <span
+                      className="bossfight-username"
+                      dangerouslySetInnerHTML={{
+                        __html: sanitizeUserHtml(user.html),
+                      }}
+                    />
                   </PSTableCell>
                   <PSTableCell>
-                    <span
-                      className="cursor-pointer"
-                      style={{ color: user.favourite ? "gold" : "#96926f" }}
+                    <PSIconButton
+                      icon={user.favourite ? faStar : faStarRegular}
+                      label="Favourite"
+                      aria-pressed={user.favourite}
+                      style={{ color: user.favourite ? "gold" : undefined }}
                       onClick={() => handleToggleFavourite(index)}
-                    >
-                      <FontAwesomeIcon
-                        icon={user.favourite ? faStar : faStarRegular}
-                      />
-                    </span>
+                    />
                   </PSTableCell>
                   <PSTableCell>
                     <div className="flex flex-row gap-[8px] justify-center">
-                      <span
-                        className={`cursor-pointer text-[#96926f] ${index === 0 ? "opacity-30 pointer-events-none" : ""}`}
+                      <PSIconButton
+                        icon={faArrowUp}
+                        label="Move up"
+                        disabled={index === 0}
                         onClick={() => handleMoveUp(index)}
-                      >
-                        <FontAwesomeIcon icon={faArrowUp} />
-                      </span>
-                      <span
-                        className={`cursor-pointer text-[#96926f] ${index === savedUsers.length - 1 ? "opacity-30 pointer-events-none" : ""}`}
+                      />
+                      <PSIconButton
+                        icon={faArrowDown}
+                        label="Move down"
+                        disabled={index === savedUsers.length - 1}
                         onClick={() => handleMoveDown(index)}
-                      >
-                        <FontAwesomeIcon icon={faArrowDown} />
-                      </span>
+                      />
                     </div>
                   </PSTableCell>
                   <PSTableCell>
                     <div className="flex flex-row gap-[12px] justify-center">
-                      <span
-                        className="cursor-pointer text-[#96926f]"
-                        onClick={() => handleDeleteClick(index)}
-                      >
-                        <FontAwesomeIcon icon={faTrash} />
-                      </span>
+                      <PSIconButton
+                        icon={faTrash}
+                        label="Remove player"
+                        onClick={() => handleDeleteClick(user.id)}
+                      />
                     </div>
                   </PSTableCell>
                 </PSTableRow>

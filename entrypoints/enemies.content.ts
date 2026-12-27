@@ -1,12 +1,11 @@
+import { gamePage } from "@/src/utility/game-pages";
+
 export default defineContentScript({
-  matches: [
-    "*://prisonstruggle.com/peeps.php*",
-    "*://jailstruggle.com/peeps.php*",
-  ],
+  matches: gamePage("peeps.php"),
   async main() {
     const { setup } = await import(
       "@/src/features/enemy-sorting/content-scripts/enemy-sorting"
     );
-    setup();
+    await setup();
   },
 });

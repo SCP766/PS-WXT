@@ -17,10 +17,9 @@ export const bossfightStorage = {
     await this.setSavedUsers([...current, user]);
   },
 
-  async removeUser(index: number): Promise<void> {
+  async removeUser(id: string): Promise<void> {
     const current = await this.getSavedUsers();
-    current.splice(index, 1);
-    await this.setSavedUsers(current);
+    await this.setSavedUsers(current.filter((user) => user.id !== id));
   },
 
   async toggleFavourite(index: number): Promise<void> {

@@ -70,7 +70,7 @@ const features = [
 const faqs = [
   {
     q: "Why isn't a feature working after I enable it?",
-    a: "Refresh the page after toggling a feature — content scripts run on page load and won't inject into an already-loaded page.",
+    a: "Features turn on and off right away on pages that are already open. If nothing happens, refresh the page once: pages opened before the extension was installed or updated need it.",
   },
   {
     q: "My clues aren't showing on buydrugs.php.",
@@ -87,6 +87,27 @@ const faqs = [
 ];
 
 const changelog = [
+  {
+    version: "1.0.3",
+    date: "2026-12-27",
+    changes: [
+      "Every feature now turns on and off without a refresh, and leaves the page as it was.",
+      "PMC Calc uses the Point per Awake rate from the settings page.",
+      "Boss Quick Travel works on jailstruggle.com, and with bosses that have \"in\" in their name.",
+      "Favourites are listed first on boss.php, and Save & Invite always saves the player.",
+      "Importing clues updates the ones you have instead of duplicating them.",
+      "Saved names and imported clues can no longer run code on the game page.",
+      "The extension also runs on www.jailstruggle.com, and no longer asks for access to your tabs.",
+    ],
+  },
+  {
+    version: "1.0.2",
+    date: "2026-03-15",
+    changes: [
+      "Bossfight Invite Manager stops waiting after 5 seconds.",
+      "New icon.",
+    ],
+  },
   {
     version: "1.0.0",
     date: "2025-10-20",

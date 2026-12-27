@@ -1,8 +1,7 @@
+import { gamePage } from "@/src/utility/game-pages";
+
 export default defineContentScript({
-  matches: [
-    "*://prisonstruggle.com/boss.php*",
-    "*://jailstruggle.com/boss.php*",
-  ],
+  matches: gamePage("boss.php"),
   async main() {
     const [{ setup: setupQuickInvite }, { setup: setupQuickTravel }] =
       await Promise.all([
@@ -10,7 +9,6 @@ export default defineContentScript({
         import("@/src/features/boss-quick-travel/content-scripts/boss-quick-travel"),
       ]);
 
-    setupQuickInvite();
-    setupQuickTravel();
+    await Promise.all([setupQuickInvite(), setupQuickTravel()]);
   },
 });
