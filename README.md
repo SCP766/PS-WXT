@@ -100,6 +100,7 @@ edit. To have the browser open by itself, run `npm install --no-save web-ext`.
 | `npm run build` / `build:firefox` | Production build in `.output/` |
 | `npm run zip` / `zip:firefox` | Production build, zipped for a release |
 | `npm test` | Runs the tests |
+| `npm run test:e2e` | Builds the extension and tests it in Chromium (first run `npx playwright install chromium`) |
 | `npm run compile` | Checks the types |
 
 Built with [WXT](https://wxt.dev), [React 19](https://react.dev),
@@ -118,6 +119,7 @@ PS-WXT/
 │   ├── types/            # Shared types
 │   └── utility/          # Storage, page matching, runWhileEnabled
 ├── tests/                # Vitest tests
+├── e2e/                  # Playwright tests of the built extension, on mock game pages
 ├── docs/                 # Patch notes and images
 ├── assets/               # Images bundled into the pages
 └── public/               # Files copied as they are: icons and font
@@ -139,7 +141,7 @@ src/features/<name>/
 - **Never put raw HTML on the page.** Anything from the game or an imported file goes through `sanitizeUserHtml` or is escaped first.
 - **Store data with the shared `storage` utility**, not `localStorage`.
 - **Give functions explicit return types**, and leave no `console.log` behind.
-- **Add a test**, and check that `npm test` and `npm run compile` pass. GitHub runs them on every pull request, along with both builds.
+- **Add a test**, and check that `npm test` and `npm run compile` pass. GitHub runs them on every pull request, along with both builds and the browser tests.
 
 Branch from `main` (`git checkout -b feat/my-feature`), then open a pull
 request. Releases are listed in the [changelog](CHANGELOG.md).
