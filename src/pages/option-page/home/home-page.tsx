@@ -29,7 +29,7 @@ export const HomePage = () => {
         </PSCard>
         <PSCard
           className="w-[250px] h-[100px]"
-          title="Total Inmates in Quick Invites"
+          title="Saved Boss Fight Players"
         >
           <span className="font-prison text-4xl">{quickInviteCount}</span>
         </PSCard>

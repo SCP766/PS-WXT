@@ -18,13 +18,7 @@ import {
   PSDialogHeader,
   PSDialogTitle,
 } from "@/src/components/dialog";
-import {
-  faTrash,
-  faStar,
-  faArrowUp,
-  faArrowDown,
-} from "@fortawesome/free-solid-svg-icons";
-import { faStar as faStarRegular } from "@fortawesome/free-regular-svg-icons";
+import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { bossfightStorage } from "../utility/bossfight_storage";
 import { sanitizeUserHtml } from "../utility/sanitize_user_html";
 import type { SavedUser } from "@/src/types/saved-user";
@@ -41,7 +35,10 @@ export const BossfightQuickInviteSettingsPage = () => {
 
   const loadUsers = async (): Promise<void> => {
     const users = await bossfightStorage.getSavedUsers();
-    setSavedUsers(users);
+    setSavedUsers([
+      ...users.filter((user) => user.favourite),
+      ...users.filter((user) => !user.favourite),
+    ]);
   };
 
   const handleDeleteClick = (id: string): void => {
@@ -65,23 +62,6 @@ export const BossfightQuickInviteSettingsPage = () => {
   const handleClearConfirm = async (): Promise<void> => {
     await bossfightStorage.setSavedUsers([]);
     setShowClearConfirm(false);
-    await loadUsers();
-  };
-
-  const handleToggleFavourite = async (id: string): Promise<void> => {
-    await bossfightStorage.toggleFavourite(id);
-    await loadUsers();
-  };
-
-  const handleMoveUp = async (index: number): Promise<void> => {
-    if (index === 0) return;
-    await bossfightStorage.reorderUser(index, index - 1);
-    await loadUsers();
-  };
-
-  const handleMoveDown = async (index: number): Promise<void> => {
-    if (index === savedUsers.length - 1) return;
-    await bossfightStorage.reorderUser(index, index + 1);
     await loadUsers();
   };
 
@@ -123,10 +103,10 @@ export const BossfightQuickInviteSettingsPage = () => {
 
       <PSHeaderBar className="mb-[8px]">Bossfight Invite Manager</PSHeaderBar>
       <div className="flex flex-col pl-[8px] mb-[8px]">
-        <span className="font-bold">Manage your saved boss invite users.</span>
+        <span className="font-bold">Retired: the game now has Guest Lists for this.</span>
         <span className="italic">
-          Users are saved when using the Save & Invite button on boss.php.
-          Favourites are shown at the top of the list on that page.
+          The players you saved are kept here. To invite them, add their IDs to
+          a Guest List in the game, under Boss Fights.
         </span>
       </div>
       <PSHeaderBar className="mb-[8px] mt-[8px]">Saved Users</PSHeaderBar>
@@ -142,21 +122,20 @@ export const BossfightQuickInviteSettingsPage = () => {
         <PSTable>
           <PSTableHeader className="sticky top-0 z-10 bg-[#676550]">
             <PSTableHead className="w-[50%]">Username</PSTableHead>
-            <PSTableHead className="w-[10%]">Fav</PSTableHead>
-            <PSTableHead className="w-[20%]">Order</PSTableHead>
+            <PSTableHead className="w-[30%]">Player ID</PSTableHead>
             <PSTableHead className="w-[20%]">Action</PSTableHead>
           </PSTableHeader>
           <PSTableBody>
             {savedUsers.length === 0 ? (
               <PSTableRow>
-                <PSTableCell colSpan={4}>
+                <PSTableCell colSpan={3}>
                   <span className="italic text-center block">
                     No saved users yet.
                   </span>
                 </PSTableCell>
               </PSTableRow>
             ) : (
-              savedUsers.map((user, index) => (
+              savedUsers.map((user) => (
                 <PSTableRow key={user.id}>
                   <PSTableCell>
                     <span
@@ -166,31 +145,7 @@ export const BossfightQuickInviteSettingsPage = () => {
                       }}
                     />
                   </PSTableCell>
-                  <PSTableCell>
-                    <PSIconButton
-                      icon={user.favourite ? faStar : faStarRegular}
-                      label="Favourite"
-                      aria-pressed={user.favourite}
-                      style={{ color: user.favourite ? "gold" : undefined }}
-                      onClick={() => handleToggleFavourite(user.id)}
-                    />
-                  </PSTableCell>
-                  <PSTableCell>
-                    <div className="flex flex-row gap-[8px] justify-center">
-                      <PSIconButton
-                        icon={faArrowUp}
-                        label="Move up"
-                        disabled={index === 0}
-                        onClick={() => handleMoveUp(index)}
-                      />
-                      <PSIconButton
-                        icon={faArrowDown}
-                        label="Move down"
-                        disabled={index === savedUsers.length - 1}
-                        onClick={() => handleMoveDown(index)}
-                      />
-                    </div>
-                  </PSTableCell>
+                  <PSTableCell>{user.id}</PSTableCell>
                   <PSTableCell>
                     <div className="flex flex-row gap-[12px] justify-center">
                       <PSIconButton

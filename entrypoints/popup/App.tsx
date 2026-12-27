@@ -8,7 +8,7 @@ function App() {
   return (
     <>
       <div
-        className="w-[275px] h-[140px] bg-cover bg-center"
+        className="w-[275px] h-[150px] bg-cover bg-center"
         style={{ backgroundImage: `url(${bg})` }}
       >
         <PSHeaderBar>

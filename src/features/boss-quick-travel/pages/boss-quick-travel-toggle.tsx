@@ -5,5 +5,6 @@ export const BossQuickTravelToggle = () => (
   <PSFeatureToggle
     label="Boss Quick Travel"
     storageKey={BOSS_QUICK_TRAVEL_STORAGE_KEY}
+    retired
   />
 );

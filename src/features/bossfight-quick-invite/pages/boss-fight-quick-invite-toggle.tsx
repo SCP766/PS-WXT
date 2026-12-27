@@ -6,5 +6,6 @@ export const BossfightQuickInviteToggle = () => (
     label="Bossfight Invite Manager"
     storageKey={BOSSFIGHT_QUICK_INVITE_STORAGE_KEY}
     settingsRoute="/bossfight-quick-invite"
+    retired
   />
 );

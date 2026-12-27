@@ -50,8 +50,7 @@ export const AboutPage = () => {
           Prisonsnuggle is a browser extension for PrisonStruggle and
           JailStruggle that adds quality-of-life features to improve your
           gameplay experience. Features include Shady Hints for drug clue
-          solving, PMC Calc for inventory management, Enemy Sorting, Boss Quick
-          Travel, and the Bossfight Invite Manager.
+          solving, PMC Calc for inventory management, and Enemy Sorting.
         </p>
       </div>
 

@@ -8,12 +8,18 @@ interface FeatureToggleProps {
   storageKey: string;
   /** Options page route, for features that have settings. */
   settingsRoute?: string;
+  /** Now built into the game: the switch stays listed, but off and locked. */
+  retired?: boolean;
 }
+
+/** The popup's line that says why some switches are locked. */
+export const RETIRED_NOTE_ID = "retired-note";
 
 export const PSFeatureToggle: React.FC<FeatureToggleProps> = ({
   label,
   storageKey,
   settingsRoute,
+  retired = false,
 }) => {
   // Null until loaded. The switch waits for it: a click before then would be
   // overwritten on screen by the older saved value.
@@ -50,15 +56,16 @@ export const PSFeatureToggle: React.FC<FeatureToggleProps> = ({
         )}
         <label
           htmlFor={storageKey}
-          className="text-sm font-prison text-[#96926f] cursor-pointer"
+          className={`text-sm font-prison text-[#96926f] ${retired ? "" : "cursor-pointer"}`}
         >
           {label}
         </label>
       </div>
       <PSCheckbox
         id={storageKey}
-        checked={enabled ?? false}
-        disabled={enabled === null}
+        checked={!retired && (enabled ?? false)}
+        disabled={retired || enabled === null}
+        aria-describedby={retired ? RETIRED_NOTE_ID : undefined}
         onChange={(e) => toggle(e.target.checked)}
       />
     </div>

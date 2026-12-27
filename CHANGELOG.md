@@ -3,6 +3,13 @@
 Follows [Semantic Versioning](https://semver.org). Each release's full
 patch note is in `docs/patch-notes/`.
 
+## 1.3.0
+
+- Retires Boss Quick Travel and Bossfight Invite Manager, because the game now
+  has both built in. Their switches stay in the popup, locked off. Saved players
+  are kept, now with their IDs. Reload open game tabs after updating.
+  [Patch note](docs/patch-notes/1.3.0.md)
+
 ## 1.2.1
 
 - Fixes popup switches showing the wrong state when clicked right after the
