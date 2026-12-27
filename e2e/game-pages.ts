@@ -10,10 +10,13 @@ const PAGES: Record<string, string> = {
 
   "/inventory.php": `
     <table class="pmcTable"><tbody>
-      <tr><th>Item</th><th>Bonus</th><th>Quantity</th><th>Value</th><th>Action</th></tr>
-      <tr><td>Big</td><td>+25 Awake</td><td>3</td><td>$1</td><td>Use</td></tr>
-      <tr><td>Small</td><td>+5 Awake</td><td>2</td><td>$1</td><td>Use</td></tr>
-      <tr style="font-weight: bold"><td colspan="5">Grand total</td></tr>
+      <tr><th>Item</th><th>Bonus</th><th>Quantity</th><th>Total</th><th>Actions</th></tr>
+      <tr><td rowspan="2">Plushie</td></tr>
+      <tr><td>-0.7% Stats</td><td>x7</td><td>0</td><td>[Send]</td></tr>
+      <tr><td rowspan="3">Portrait</td></tr>
+      <tr><td>+25 Awake</td><td>x3</td><td>75</td><td>[Send]</td></tr>
+      <tr><td>+5 Awake</td><td>x2</td><td>10</td><td>[Send]</td></tr>
+      <tr style="font-weight: bold"><td colspan="3">Grand Total:</td><td>85</td><td></td></tr>
     </tbody></table>`,
 
   "/peeps.php": `

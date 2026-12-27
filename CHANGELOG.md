@@ -3,6 +3,12 @@
 Follows [Semantic Versioning](https://semver.org). Each release's full
 patch note is in `docs/patch-notes/`.
 
+## 1.3.1
+
+- Makes the crosshair in the enemy list easier to hit, and keeps every item's
+  links under Actions when PMC Calc is on. Reload open game tabs after updating.
+  [Patch note](docs/patch-notes/1.3.1.md)
+
 ## 1.3.0
 
 - Retires Boss Quick Travel and Bossfight Invite Manager, because the game now
