@@ -1,4 +1,4 @@
-import { ClueEntry } from "@/src/types/clue-entry";
+import type { ClueEntry } from "@/src/types/clue-entry";
 
 export const exportClues = (clues: ClueEntry[]) => {
   const dataStr = JSON.stringify(clues, null, 2);

@@ -10,7 +10,7 @@ import {
   PSTableRow,
 } from "@/src/components/table";
 import { faTrash, faPencil } from "@fortawesome/free-solid-svg-icons";
-import { ClueEntry } from "@/src/types/clue-entry";
+import type { ClueEntry } from "@/src/types/clue-entry";
 import { shadyHintsStorage } from "../utility/clue_storage";
 import {
   PSDialog,
@@ -169,7 +169,10 @@ export const ShadyHintsSettingsPage = () => {
         <span className="font-bold">
           Manage your clues here for easier solving!
         </span>
-        <span className="italic">Quick Solve not included</span>
+        <span className="italic">
+          The built-in clues are already here. Add, edit or import more.
+          Quick Solve not included.
+        </span>
       </div>
       <PSHeaderBar className="mb-[8px]  mt-[8px]">Clues</PSHeaderBar>
       <div className="flex flex-row justify-between mb-[8px]">

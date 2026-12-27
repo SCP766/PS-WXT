@@ -2,7 +2,7 @@ import { PSCard } from "@/src/components/card";
 import { PSHeaderBar } from "@/src/components/header-bar";
 import { shadyHintsStorage } from "@/src/features/shady-hints/utility/clue_storage";
 import { bossfightStorage } from "@/src/features/bossfight-quick-invite/utility/bossfight_storage";
-import { ClueEntry } from "@/src/types/clue-entry";
+import type { ClueEntry } from "@/src/types/clue-entry";
 export const HomePage = () => {
   const [clueCount, setClueCount] = useState(0);
   const [quickInviteCount, setQuickInviteCount] = useState(0);

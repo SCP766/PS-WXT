@@ -14,11 +14,17 @@ async function travel(goValue: number, csrfToken: string): Promise<void> {
   }
 }
 
+interface Prison {
+  name: string;
+  goValue: number;
+}
+
 /** Reads the prison from "<boss> in <prison>", even if the boss has an "in". */
-function findPrison(bossText: string): string | undefined {
-  return Object.keys(PRISON_MAP).find((name) =>
+function findPrison(bossText: string): Prison | undefined {
+  const match = Object.entries(PRISON_MAP).find(([name]) =>
     new RegExp(`\\bin\\s+${name}`).test(bossText),
   );
+  return match && { name: match[0], goValue: match[1] };
 }
 
 function enableBossQuickTravel(): Cleanup {
@@ -48,7 +54,7 @@ function enableBossQuickTravel(): Cleanup {
 
 function makeInstant(
   busLink: HTMLAnchorElement,
-  prison: string,
+  prison: Prison,
   csrfToken: string,
 ): Cleanup {
   const original = {
@@ -72,7 +78,7 @@ function makeInstant(
     busLink.style.color = "#FF9800";
 
     try {
-      await travel(PRISON_MAP[prison], csrfToken);
+      await travel(prison.goValue, csrfToken);
       location.reload();
     } catch (error) {
       console.error("[boss-quick-travel] Travel failed:", error);
@@ -83,7 +89,7 @@ function makeInstant(
   };
 
   showReady();
-  busLink.title = `Click to instantly travel to ${prison}`;
+  busLink.title = `Click to instantly travel to ${prison.name}`;
   busLink.style.fontWeight = "bold";
   busLink.addEventListener("click", onClick);
 

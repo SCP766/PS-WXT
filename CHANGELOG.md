@@ -3,6 +3,13 @@
 Follows [Semantic Versioning](https://semver.org). Each release's full
 patch note is in `docs/patch-notes/`.
 
+## 1.1.0
+
+- Loads the built-in clues automatically, so Shady Hints works right after
+  installing. Lists you have already changed are kept. Building now needs
+  Node.js 22. Reload open game tabs after updating.
+  [Patch note](docs/patch-notes/1.1.0.md)
+
 ## 1.0.3
 
 - Fixes features that didn't turn off cleanly, the ignored PMC Calc rate,

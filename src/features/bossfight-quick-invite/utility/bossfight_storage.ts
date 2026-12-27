@@ -1,6 +1,6 @@
 import { storage } from "@/src/utility/storage";
 import { BOSSFIGHT_SAVED_USERS_STORAGE_KEY } from "../constants";
-import { SavedUser } from "@/src/types/saved-user";
+import type { SavedUser } from "@/src/types/saved-user";
 
 export const bossfightStorage = {
   async getSavedUsers(): Promise<SavedUser[]> {
@@ -22,15 +22,19 @@ export const bossfightStorage = {
     await this.setSavedUsers(current.filter((user) => user.id !== id));
   },
 
-  async toggleFavourite(index: number): Promise<void> {
+  async toggleFavourite(id: string): Promise<void> {
     const current = await this.getSavedUsers();
-    current[index].favourite = !current[index].favourite;
-    await this.setSavedUsers(current);
+    await this.setSavedUsers(
+      current.map((user) =>
+        user.id === id ? { ...user, favourite: !user.favourite } : user,
+      ),
+    );
   },
 
   async reorderUser(fromIndex: number, toIndex: number): Promise<void> {
     const current = await this.getSavedUsers();
     const [moved] = current.splice(fromIndex, 1);
+    if (!moved) return;
     current.splice(toIndex, 0, moved);
     await this.setSavedUsers(current);
   },

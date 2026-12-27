@@ -55,7 +55,10 @@ test("Add Clue refuses a clue that's already saved", async () => {
     HTMLInputElement.prototype,
     "value",
   )?.set;
-  for (const [name, value] of [["clue", "Old clue"], ["answer", "Rope"]]) {
+  for (const [name, value] of [
+    ["clue", "Old clue"],
+    ["answer", "Rope"],
+  ] as const) {
     const input = field(name);
     await act(async () => {
       setValue?.call(input, value);
