@@ -6,12 +6,24 @@
 
 **Quality-of-life features for [PrisonStruggle](https://prisonstruggle.com) and [JailStruggle](https://jailstruggle.com), right on the game's own pages.**
 
-[![Release](https://img.shields.io/github/v/release/SCP766/PS-WXT?style=flat-square&color=96926f&labelColor=434234)](https://github.com/SCP766/PS-WXT/releases/latest)
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-96926f?style=flat-square&labelColor=434234)](LICENSE)
-![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-96926f?style=flat-square&labelColor=434234&logo=googlechrome&logoColor=white)
-![Firefox](https://img.shields.io/badge/Firefox-140%2B-96926f?style=flat-square&labelColor=434234&logo=firefoxbrowser&logoColor=white)
+[![Release](https://img.shields.io/github/v/release/SCP766/PS-WXT)](https://github.com/SCP766/PS-WXT/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/SCP766/PS-WXT/total)](https://github.com/SCP766/PS-WXT/releases)
+[![Last commit](https://img.shields.io/github/last-commit/SCP766/PS-WXT)](https://github.com/SCP766/PS-WXT/commits/main)
+[![Issues](https://img.shields.io/github/issues/SCP766/PS-WXT)](https://github.com/SCP766/PS-WXT/issues)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
+
+[![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-4285F4?logo=googlechrome&logoColor=white)](#install)
+[![Firefox](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#install)
+[![WXT](https://img.shields.io/badge/WXT-0.21-67D55E?logo=wxt&logoColor=white)](https://wxt.dev)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Tested with Vitest](https://img.shields.io/badge/tested_with-Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev)
 
 [Features](#features) · [Install](#install) · [Privacy](#privacy) · [Development](#development) · [Contributing](#contributing)
+
+[Report a bug](https://github.com/SCP766/PS-WXT/issues/new) · [Request a feature](https://github.com/SCP766/PS-WXT/issues/new)
 
 <br />
 
