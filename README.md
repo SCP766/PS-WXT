@@ -45,7 +45,7 @@ Switch each one on from the popup. Changes apply right away, with no refresh.
 | :-: | --- | --- | --- |
 | 🔍 | **Shady Hints** | `buydrugs.php` | Shows the answer under each drug clue. Comes with 119 clues, and you can add, edit, import and export your own. |
 | 🧮 | **PMC Calc** | `inventory.php` | Pick how many of each item to sell and see the total awake and points, at your own rate. |
-| 📋 | **Enemy Sorting** | `peeps.php` | Sort your enemy list by any column, and hide the players you can't attack. |
+| 📋 | **Enemy Sorting** | `peeps.php` | Sort your enemy list by any column, mark targets to keep them on top, and hide the ones you can't attack. |
 | ⚔️ | **Bossfight Invite Manager** | `boss.php` | Save players as you invite them, then invite your regular crew in one click. Favourites stay on top. |
 | 🚌 | **Boss Quick Travel** | `boss.php` | Turns the Police Bus link into instant travel to the boss's prison. |
 
