@@ -26,19 +26,27 @@ async function enablePmcCalc(): Promise<Cleanup> {
     const cells = row.querySelectorAll("td");
     const bonusCell = cells[cells.length - 4];
     const quantityCell = cells[cells.length - 3];
+    // Items without awake get a cell too, or their links would end up in it.
     const awake = bonusCell?.textContent?.match(/\+(\d+)\s+Awake/)?.[1];
-    if (!awake || !quantityCell) return;
+    if (!quantityCell) return;
 
     const sellCell = createSellCell(
-      parseInt(awake, 10),
+      parseInt(awake ?? "0", 10),
       parseInt(quantityCell.textContent?.replace(/[^\d]/g, "") || "0", 10),
     );
     row.insertBefore(sellCell, cells[cells.length - 1] ?? null);
     added.push(sellCell);
   });
 
-  const calculatorRow = addCalculatorRow(table, pointPerAwake);
-  if (calculatorRow) added.push(calculatorRow);
+  const grandTotalRow = table.querySelector<HTMLTableRowElement>(
+    'tbody tr[style*="font-weight: bold"]',
+  );
+  if (grandTotalRow) {
+    added.push(
+      grandTotalRow.insertCell(),
+      addCalculatorRow(grandTotalRow, pointPerAwake),
+    );
+  }
 
   return () => added.forEach((element) => element.remove());
 }
@@ -65,14 +73,9 @@ function createSellCell(awake: number, quantity: number): HTMLElement {
 }
 
 function addCalculatorRow(
-  table: HTMLTableElement,
+  grandTotalRow: HTMLTableRowElement,
   pointPerAwake: number,
-): HTMLElement | null {
-  const grandTotalRow = table.querySelector<HTMLTableRowElement>(
-    'tbody tr[style*="font-weight: bold"]',
-  );
-  if (!grandTotalRow) return null;
-
+): HTMLElement {
   const row = document.createElement("tr");
   row.style.fontWeight = "bold";
   row.style.background = "#706e57";

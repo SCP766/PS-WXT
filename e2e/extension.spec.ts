@@ -85,6 +85,24 @@ test("Enemy Sorting sorts by level", async ({ context, extension }) => {
   await expect(game.locator("td:first-child")).toHaveText(["Abe", "Bob", "Cat"]);
 });
 
+test("the crosshair is easy to hit, without making the rows taller", async ({
+  context,
+  extension,
+}) => {
+  const game = await context.newPage();
+  await game.goto("https://prisonstruggle.com/peeps.php");
+  const row = game.getByRole("row", { name: "Cat" });
+  const heightBefore = (await row.boundingBox())?.height;
+
+  await extension.store({ enemySorting: true });
+  const target = await row
+    .getByRole("button", { name: "Favourite" })
+    .boundingBox();
+  expect(target?.width).toBeGreaterThanOrEqual(24);
+  expect(target?.height).toBeGreaterThanOrEqual(24);
+  expect((await row.boundingBox())?.height).toBe(heightBefore);
+});
+
 test("a favourite enemy stays on top after a reload and when sorting", async ({
   context,
   extension,

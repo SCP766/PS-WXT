@@ -111,8 +111,10 @@ function addMarker(row: HTMLTableRowElement, onClick: () => void): Marker {
   button.type = "button";
   button.className = "enemy-favourite-btn";
   button.setAttribute("aria-label", "Favourite");
+  // The padding makes the icon easier to hit. The negative margin takes the
+  // same space back, so the rows stay as tall as they were.
   button.style.cssText =
-    "background: none; border: 0; padding: 0; margin-right: 6px; cursor: pointer; vertical-align: middle; line-height: 0;";
+    "background: none; border: 0; padding: 6px; margin: -6px 0 -6px -6px; cursor: pointer; vertical-align: middle; line-height: 0;";
   // Drawn, not typed: a character would become part of the name when the
   // table is sorted by it.
   const [width, height, , , path] = faCrosshairs.icon;

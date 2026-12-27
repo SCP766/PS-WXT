@@ -82,6 +82,14 @@ const faqs = [
 
 const changelog = [
   {
+    version: "1.3.1",
+    date: "2026-12-27",
+    changes: [
+      "The crosshair in the enemy list is easier to hit.",
+      "With PMC Calc on, every item's links stay under Actions.",
+    ],
+  },
+  {
     version: "1.3.0",
     date: "2026-12-27",
     changes: [
