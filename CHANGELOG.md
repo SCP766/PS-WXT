@@ -3,6 +3,12 @@
 Follows [Semantic Versioning](https://semver.org). Each release's full
 patch note is in `docs/patch-notes/`.
 
+## 1.3.2
+
+- Fixes the enemy list in Firefox, where no player got a crosshair. Reload open
+  game tabs after updating.
+  [Patch note](docs/patch-notes/1.3.2.md)
+
 ## 1.3.1
 
 - Makes the crosshair in the enemy list easier to hit, and keeps every item's
