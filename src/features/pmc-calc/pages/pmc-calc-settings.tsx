@@ -12,6 +12,7 @@ type PmcCalcFormData = {
 
 export const PmcCalcSettingsPage = () => {
   const [saved, setSaved] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   const {
     register,
@@ -23,9 +24,10 @@ export const PmcCalcSettingsPage = () => {
   });
 
   useEffect(() => {
-    pmcCalcStorage.getPointPerAwake().then((v) =>
-      reset({ pointPerAwake: v })
-    );
+    pmcCalcStorage.getPointPerAwake().then((v) => {
+      reset({ pointPerAwake: v });
+      setLoaded(true);
+    });
   }, []);
 
   const onSubmit = async (data: PmcCalcFormData): Promise<void> => {
@@ -54,6 +56,7 @@ export const PmcCalcSettingsPage = () => {
               min: { value: 0, message: "Must be 0 or greater" },
               valueAsNumber: true,
             })}
+            disabled={!loaded}
             style={{ width: "120px" }}
             placeholder="e.g. 13"
           />
@@ -64,7 +67,7 @@ export const PmcCalcSettingsPage = () => {
           )}
         </div>
         <div className="flex flex-row items-center gap-[12px]">
-          <PSButton type="submit" disabled={isSubmitting}>
+          <PSButton type="submit" disabled={!loaded || isSubmitting}>
             {isSubmitting ? "Saving..." : "Save"}
           </PSButton>
           {saved && (

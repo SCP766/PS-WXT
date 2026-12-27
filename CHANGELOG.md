@@ -3,6 +3,12 @@
 Follows [Semantic Versioning](https://semver.org). Each release's full
 patch note is in `docs/patch-notes/`.
 
+## 1.2.1
+
+- Fixes popup switches showing the wrong state when clicked right after the
+  popup opens. No action needed.
+  [Patch note](docs/patch-notes/1.2.1.md)
+
 ## 1.2.0
 
 - Adds favourites to the enemy list. Players you mark with the crosshair

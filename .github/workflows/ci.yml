@@ -44,5 +44,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Normally takes seconds, but the download sometimes hangs.
       - run: npx playwright install --with-deps --no-shell chromium
+        timeout-minutes: 3
       - run: npm run test:e2e

@@ -38,33 +38,38 @@ export const test = base.extend<Fixtures>({
   posts: async ({}, use) => use([]),
 
   // A new browser profile per test, with the game's sites answered locally.
-  context: async ({ posts }, use) => {
-    const context = await chromium.launchPersistentContext("", {
-      channel: "chromium",
-      args: [
-        `--disable-extensions-except=${EXTENSION_PATH}`,
-        `--load-extension=${EXTENSION_PATH}`,
-      ],
-    });
-    await context.route(
-      (url) => url.protocol.startsWith("http"),
-      (route) => {
-        const request = route.request();
-        const { host, pathname } = new URL(request.url());
-        if (request.method() === "POST") {
-          posts.push(`${host}${pathname} ${request.postData()}`);
-        }
-        return pathname.endsWith(".php")
-          ? route.fulfill({
-              contentType: "text/html",
-              body: gamePageHtml(pathname),
-            })
-          : route.fulfill({ status: 404 });
-      },
-    );
-    await use(context);
-    await context.close();
-  },
+  // Starting and closing it is slow on a busy computer, so that has its own
+  // time limit and doesn't use up the test's.
+  context: [
+    async ({ posts }, use) => {
+      const context = await chromium.launchPersistentContext("", {
+        channel: "chromium",
+        args: [
+          `--disable-extensions-except=${EXTENSION_PATH}`,
+          `--load-extension=${EXTENSION_PATH}`,
+        ],
+      });
+      await context.route(
+        (url) => url.protocol.startsWith("http"),
+        (route) => {
+          const request = route.request();
+          const { host, pathname } = new URL(request.url());
+          if (request.method() === "POST") {
+            posts.push(`${host}${pathname} ${request.postData()}`);
+          }
+          return pathname.endsWith(".php")
+            ? route.fulfill({
+                contentType: "text/html",
+                body: gamePageHtml(pathname),
+              })
+            : route.fulfill({ status: 404 });
+        },
+      );
+      await use(context);
+      await context.close();
+    },
+    { scope: "test", timeout: 60_000 },
+  ],
 
   extension: async ({ context }, use) => {
     const open = async (path: string): Promise<Page> => {

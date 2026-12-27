@@ -15,7 +15,9 @@ export const PSFeatureToggle: React.FC<FeatureToggleProps> = ({
   storageKey,
   settingsRoute,
 }) => {
-  const [enabled, setEnabled] = useState(false);
+  // Null until loaded. The switch waits for it: a click before then would be
+  // overwritten on screen by the older saved value.
+  const [enabled, setEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
     storage.get<boolean>(storageKey).then((value) => setEnabled(!!value));
@@ -55,7 +57,8 @@ export const PSFeatureToggle: React.FC<FeatureToggleProps> = ({
       </div>
       <PSCheckbox
         id={storageKey}
-        checked={enabled}
+        checked={enabled ?? false}
+        disabled={enabled === null}
         onChange={(e) => toggle(e.target.checked)}
       />
     </div>

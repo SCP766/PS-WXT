@@ -89,6 +89,13 @@ const faqs = [
 
 const changelog = [
   {
+    version: "1.2.1",
+    date: "2026-12-27",
+    changes: [
+      "Popup switches always show the right state, even when clicked right after the popup opens.",
+    ],
+  },
+  {
     version: "1.2.0",
     date: "2026-12-27",
     changes: [
