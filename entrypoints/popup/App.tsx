@@ -5,10 +5,6 @@ import "./App.css";
 import { PopupPage } from "@/src/pages/popup-page/popup-page";
 
 function App() {
-  const handleClick = () => {
-    alert("test");
-  };
-
   return (
     <>
       <div

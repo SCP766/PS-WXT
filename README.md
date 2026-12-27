@@ -91,6 +91,10 @@ npm run build
 # Build for Firefox
 npm run build:firefox
 
+# Type-check and test
+npm run compile
+npm test
+
 # Package as zip for distribution
 npm run zip
 npm run zip:firefox
@@ -114,6 +118,8 @@ prisonsnuggle/
 │   └── utility/          # Shared utilities (storage, etc.)
 ├── assets/               # Images, fonts
 ├── public/               # Static assets
+├── tests/                # Vitest tests (npm test)
+├── docs/patch-notes/     # What changed in each release
 ├── wxt.config.ts         # WXT configuration
 └── package.json
 ```
@@ -147,6 +153,8 @@ Contributions are welcome! Please follow the existing architecture:
   └── pages/                    (toggle + optional settings page)
   ```
 - Content scripts export a `setup(): Promise<void>` function and are registered via `entrypoints/<name>.content.ts`.
+- `setup()` calls `runWhileEnabled(storageKey, enable)`. `enable` changes the page and returns a function that undoes every change, so the popup toggle works without a refresh.
+- HTML that comes from the game or an imported file goes through `sanitizeUserHtml` or is escaped before it reaches the page.
 - Use `browser.storage.local` via the shared `storage` utility — never `localStorage`.
 - No `print()` / `console.log` in production code.
 - All functions must have explicit return types.

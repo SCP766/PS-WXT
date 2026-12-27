@@ -1,85 +1,86 @@
-import { storage } from "@/src/utility/storage";
+import { type Cleanup, runWhileEnabled } from "@/src/utility/run-while-enabled";
 import { PMC_CALC_ENABLED_KEY } from "../constants";
+import { pmcCalcStorage } from "../utility/pmc-calc-storage";
 
-export function initPmcCalc(): void {
-  if (document.body.dataset.pmcCalcActive === "true") return;
-  document.body.dataset.pmcCalcActive = "true";
+// Items only sell for the awake they give above this.
+const UNSELLABLE_AWAKE = 10;
 
+async function enablePmcCalc(): Promise<Cleanup> {
+  const pointPerAwake = await pmcCalcStorage.getPointPerAwake();
   const table = document.querySelector<HTMLTableElement>(".pmcTable");
-  if (!table) return;
+  const headerRow = table?.querySelector("tr");
+  if (!table || !headerRow) return () => {};
 
-  const headerRow = table.querySelector("tr");
-  if (!headerRow) return;
+  const added: Element[] = [];
 
   const sellHeader = document.createElement("th");
   sellHeader.textContent = "Sell Qty";
   sellHeader.style.width = "10%";
   sellHeader.style.textAlign = "center";
-  headerRow.insertBefore(sellHeader, headerRow.children[4]);
+  headerRow.insertBefore(sellHeader, headerRow.children[4] ?? null);
+  added.push(sellHeader);
 
-  const rows = table.querySelectorAll("tr");
-
-  rows.forEach((row, index) => {
+  table.querySelectorAll("tr").forEach((row, index) => {
     if (index === 0 || row.querySelector("td[colspan]")) return;
 
     const cells = row.querySelectorAll("td");
-    if (cells.length === 0) return;
-
     const bonusCell = cells[cells.length - 4];
     const quantityCell = cells[cells.length - 3];
     const awakeMatch = bonusCell?.textContent?.match(/\+(\d+)\s+Awake/);
-
     if (!awakeMatch || !quantityCell) return;
 
-    const awakeValue = parseInt(awakeMatch[1]);
-    const quantity = parseInt(quantityCell.textContent?.replace(/[^\d]/g, "") ?? "0");
-
-    const selectCell = document.createElement("td");
-    selectCell.style.textAlign = "center";
-
-    if (awakeValue > 10) {
-      const select = document.createElement("select");
-      select.className = "pmc-sell-select";
-      select.dataset.awake = String(awakeValue);
-
-      for (let i = 0; i <= quantity; i++) {
-        const option = document.createElement("option");
-        option.value = String(i);
-        option.textContent = String(i);
-        select.appendChild(option);
-      }
-
-      select.addEventListener("change", calculateTotal);
-      selectCell.appendChild(select);
-    } else {
-      selectCell.textContent = "-";
-      selectCell.style.color = "#999";
-    }
-
-    row.insertBefore(selectCell, cells[cells.length - 1]);
+    const sellCell = createSellCell(
+      parseInt(awakeMatch[1], 10),
+      parseInt(quantityCell.textContent?.replace(/[^\d]/g, "") || "0", 10),
+    );
+    row.insertBefore(sellCell, cells[cells.length - 1]);
+    added.push(sellCell);
   });
 
-  addCalculatorRows(table);
+  const calculatorRow = addCalculatorRow(table, pointPerAwake);
+  if (calculatorRow) added.push(calculatorRow);
+
+  return () => added.forEach((element) => element.remove());
 }
 
-function addCalculatorRows(table: HTMLTableElement): void {
-  const tbody = table.querySelector("tbody");
-  if (!tbody) return;
+function createSellCell(awake: number, quantity: number): HTMLElement {
+  const cell = document.createElement("td");
+  cell.style.textAlign = "center";
 
-  const grandTotalRow = tbody.querySelector<HTMLTableRowElement>(
-    'tr[style*="font-weight: bold"]'
+  if (awake <= UNSELLABLE_AWAKE) {
+    cell.textContent = "-";
+    cell.style.color = "#999";
+    return cell;
+  }
+
+  const select = document.createElement("select");
+  select.className = "pmc-sell-select";
+  select.dataset.awake = String(awake);
+  for (let i = 0; i <= quantity; i++) {
+    select.add(new Option(String(i), String(i)));
+  }
+  select.addEventListener("change", calculateTotal);
+  cell.appendChild(select);
+  return cell;
+}
+
+function addCalculatorRow(
+  table: HTMLTableElement,
+  pointPerAwake: number,
+): HTMLElement | null {
+  const grandTotalRow = table.querySelector<HTMLTableRowElement>(
+    'tbody tr[style*="font-weight: bold"]',
   );
-  if (!grandTotalRow) return;
+  if (!grandTotalRow) return null;
 
-  const calcRow = document.createElement("tr");
-  calcRow.style.fontWeight = "bold";
-  calcRow.style.background = "#706e57";
-  calcRow.innerHTML = `
+  const row = document.createElement("tr");
+  row.style.fontWeight = "bold";
+  row.style.background = "#706e57";
+  row.innerHTML = `
     <td style="text-align: right; padding-right: 10px;">Point per Awake:</td>
     <td style="text-align: center;">
       <input type="number"
              id="pmc-point-per-awake"
-             value="13"
              min="0"
              step="1"
              style="width: 80px; padding: 5px; text-align: center; border: 1px solid #ccc; border-radius: 3px;">
@@ -89,76 +90,40 @@ function addCalculatorRows(table: HTMLTableElement): void {
     <td style="text-align: right; padding-right: 10px;">Total Points:</td>
     <td id="pmc-total-points" style="text-align: center; font-size: 16px;">0</td>
   `;
+  grandTotalRow.after(row);
 
-  tbody.insertBefore(calcRow, grandTotalRow.nextSibling);
-
-  document
-    .getElementById("pmc-point-per-awake")
-    ?.addEventListener("input", calculateTotal);
+  const input = row.querySelector<HTMLInputElement>("#pmc-point-per-awake");
+  if (input) {
+    input.value = String(pointPerAwake);
+    input.addEventListener("input", calculateTotal);
+  }
+  return row;
 }
 
 function calculateTotal(): void {
-  const selects = document.querySelectorAll<HTMLSelectElement>(".pmc-sell-select");
   const pointPerAwake =
     parseFloat(
-      (document.getElementById("pmc-point-per-awake") as HTMLInputElement)?.value
+      document.querySelector<HTMLInputElement>("#pmc-point-per-awake")?.value ??
+        "",
     ) || 0;
 
-  let totalAwakeSold = 0;
-  let totalPoints = 0;
-
-  selects.forEach((select) => {
-    const quantity = parseInt(select.value) || 0;
-    const awakeValue = parseInt(select.dataset.awake ?? "0") || 0;
-
-    if (quantity > 0) {
-      const effectiveAwake = Math.max(0, awakeValue - 10);
-      totalAwakeSold += effectiveAwake * quantity;
-      totalPoints += effectiveAwake * quantity * pointPerAwake;
-    }
-  });
+  let totalAwake = 0;
+  document
+    .querySelectorAll<HTMLSelectElement>(".pmc-sell-select")
+    .forEach((select) => {
+      const quantity = parseInt(select.value, 10) || 0;
+      const awake = parseInt(select.dataset.awake ?? "0", 10) || 0;
+      totalAwake += Math.max(0, awake - UNSELLABLE_AWAKE) * quantity;
+    });
 
   const awakeEl = document.getElementById("pmc-total-awake");
   const pointsEl = document.getElementById("pmc-total-points");
-  if (awakeEl) awakeEl.textContent = totalAwakeSold.toLocaleString();
-  if (pointsEl) pointsEl.textContent = totalPoints.toLocaleString();
-}
-
-function removePmcCalc(): void {
-  document.body.dataset.pmcCalcActive = "false";
-
-  document.querySelectorAll(".pmc-sell-select").forEach((el) => {
-    el.closest("td")?.remove();
-  });
-
-  document.getElementById("pmc-point-per-awake")?.closest("tr")?.remove();
-
-  const headerRow = document.querySelector(".pmcTable tr");
-  if (headerRow) {
-    Array.from(headerRow.children).forEach((th) => {
-      if (th.textContent === "Sell Qty") th.remove();
-    });
+  if (awakeEl) awakeEl.textContent = totalAwake.toLocaleString();
+  if (pointsEl) {
+    pointsEl.textContent = (totalAwake * pointPerAwake).toLocaleString();
   }
 }
 
-async function setup(): Promise<void> {
-  const enabled = await storage.get<boolean>(PMC_CALC_ENABLED_KEY);
-  if (!enabled) return;
-  initPmcCalc();
+export function setup(): Promise<void> {
+  return runWhileEnabled(PMC_CALC_ENABLED_KEY, enablePmcCalc);
 }
-
-browser.runtime.onMessage.addListener((msg) => {
-  if (msg.type === "PMC_CALC_TOGGLE") {
-    if (msg.enabled) initPmcCalc();
-    else removePmcCalc();
-  }
-});
-
-browser.storage.onChanged.addListener((changes) => {
-  if (changes[PMC_CALC_ENABLED_KEY]) {
-    if (changes[PMC_CALC_ENABLED_KEY].newValue) initPmcCalc();
-    else removePmcCalc();
-  }
-});
-
-export default setup();

@@ -1,4 +1,4 @@
-import { storage } from "@/src/utility/storage";
+import { type Cleanup, runWhileEnabled } from "@/src/utility/run-while-enabled";
 import { ENEMY_SORTING_STORAGE_KEY } from "../constants";
 
 function textValue(cell: HTMLTableCellElement): string {
@@ -13,117 +13,95 @@ function isNumericCell(cell: HTMLTableCellElement): boolean {
   return /^[\s$0-9,.\-]+$/.test(textValue(cell));
 }
 
-function makeSortable(table: HTMLTableElement): void {
-  const headers = table.querySelectorAll<HTMLTableCellElement>("th");
-
-  headers.forEach((th, colIndex) => {
-    th.style.cursor = "pointer";
-    th.addEventListener("click", () => {
-      const rows = Array.from(
-        table.querySelectorAll<HTMLTableRowElement>("tr:nth-child(n+2)")
-      );
-      const asc = th.dataset.sortOrder !== "asc";
-
-      rows.sort((a, b) => {
-        const aCell = a.cells[colIndex];
-        const bCell = b.cells[colIndex];
-        if (!aCell || !bCell) return 0;
-
-        if (isNumericCell(aCell) && isNumericCell(bCell)) {
-          return asc
-            ? numberValue(aCell) - numberValue(bCell)
-            : numberValue(bCell) - numberValue(aCell);
-        }
-
-        const aText = textValue(aCell);
-        const bText = textValue(bCell);
-        return asc ? aText.localeCompare(bText) : bText.localeCompare(aText);
-      });
-
-      rows.forEach((r) => table.appendChild(r));
-
-      headers.forEach((h) => {
-        h.removeAttribute("data-sort-order");
-        h.textContent = h.textContent?.replace(/[↑↓]/g, "").trim() ?? "";
-      });
-
-      th.dataset.sortOrder = asc ? "asc" : "desc";
-      th.textContent = (th.textContent ?? "") + (asc ? " ↑" : " ↓");
-    });
-  });
+function dataRows(table: HTMLTableElement): HTMLTableRowElement[] {
+  return Array.from(table.rows).filter((row) => row.querySelector("td"));
 }
 
-function addToggleButton(table: HTMLTableElement): void {
-  const btn = document.createElement("button");
-  btn.textContent = "Hide Non-Attackable";
-  btn.className = "enemy-sorting-toggle-btn";
-  btn.style.margin = "10px 0";
-  btn.style.padding = "5px 10px";
-  btn.style.cursor = "pointer";
+function compareCells(
+  a: HTMLTableCellElement | undefined,
+  b: HTMLTableCellElement | undefined,
+): number {
+  if (!a || !b) return 0;
+  return isNumericCell(a) && isNumericCell(b)
+    ? numberValue(a) - numberValue(b)
+    : textValue(a).localeCompare(textValue(b));
+}
+
+function makeSortable(table: HTMLTableElement): Cleanup {
+  const listeners = new AbortController();
+  const headers = table.querySelectorAll<HTMLTableCellElement>("th");
+  // Its own element, so the header's links and icons are never rewritten.
+  const arrow = document.createElement("span");
+  let sortedBy: HTMLTableCellElement | undefined;
+  let ascending = true;
+
+  headers.forEach((header, column) => {
+    header.style.cursor = "pointer";
+    header.addEventListener(
+      "click",
+      () => {
+        ascending = sortedBy === header ? !ascending : true;
+        sortedBy = header;
+
+        dataRows(table)
+          .sort((a, b) => {
+            const order = compareCells(a.cells[column], b.cells[column]);
+            return ascending ? order : -order;
+          })
+          .forEach((row) => row.parentElement?.appendChild(row));
+
+        arrow.textContent = ascending ? " ↑" : " ↓";
+        header.appendChild(arrow);
+      },
+      { signal: listeners.signal },
+    );
+  });
+
+  return () => {
+    listeners.abort();
+    arrow.remove();
+    headers.forEach((header) => (header.style.cursor = ""));
+  };
+}
+
+function addHideButton(table: HTMLTableElement): Cleanup {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "enemy-sorting-toggle-btn";
+  button.style.margin = "10px 0";
+  button.style.padding = "5px 10px";
+  button.style.cursor = "pointer";
+
+  const setHidden = (hidden: boolean): void => {
+    button.textContent = hidden ? "Show All" : "Hide Non-Attackable";
+    dataRows(table)
+      .filter((row) => row.querySelector("a.notcool[href*='attack.php']"))
+      .forEach((row) => (row.style.display = hidden ? "none" : ""));
+  };
 
   let hidden = false;
-
-  btn.addEventListener("click", () => {
+  button.addEventListener("click", () => {
     hidden = !hidden;
-    btn.textContent = hidden ? "Show All" : "Hide Non-Attackable";
-
-    table
-      .querySelectorAll<HTMLTableRowElement>("tr:nth-child(n+2)")
-      .forEach((row) => {
-        const attackLink = row.querySelector<HTMLAnchorElement>(
-          "a[href*='attack.php']"
-        );
-        if (attackLink?.classList.contains("notcool")) {
-          row.style.display = hidden ? "none" : "";
-        }
-      });
+    setHidden(hidden);
   });
 
-  table.parentNode?.insertBefore(btn, table);
+  setHidden(false);
+  table.before(button);
+
+  return () => {
+    setHidden(false);
+    button.remove();
+  };
 }
 
-function initEnemySorting(): void {
-  if (document.body.dataset.enemySortingActive === "true") return;
-  document.body.dataset.enemySortingActive = "true";
+function enableEnemySorting(): Cleanup {
+  const cleanups = Array.from(
+    document.querySelectorAll<HTMLTableElement>(".cleanTable"),
+  ).flatMap((table) => [makeSortable(table), addHideButton(table)]);
 
-  document.querySelectorAll<HTMLTableElement>(".cleanTable").forEach((table) => {
-    makeSortable(table);
-    addToggleButton(table);
-  });
+  return () => cleanups.forEach((cleanup) => cleanup());
 }
 
-function removeEnemySorting(): void {
-  document.body.dataset.enemySortingActive = "false";
-
-  document.querySelectorAll(".enemy-sorting-toggle-btn").forEach((btn) => btn.remove());
-
-  document
-    .querySelectorAll<HTMLTableCellElement>("th")
-    .forEach((th) => {
-      th.style.cursor = "";
-      th.textContent = th.textContent?.replace(/[↑↓]/g, "").trim() ?? "";
-      th.removeAttribute("data-sort-order");
-    });
+export function setup(): Promise<void> {
+  return runWhileEnabled(ENEMY_SORTING_STORAGE_KEY, enableEnemySorting);
 }
-
-export async function setup(): Promise<void> {
-  console.log("[enemy-sorting] setup called");
-  const enabled = await storage.get<boolean>(ENEMY_SORTING_STORAGE_KEY);
-  console.log("[enemy-sorting] enabled:", enabled);
-  if (!enabled) return;
-  initEnemySorting();
-}
-
-browser.runtime.onMessage.addListener((msg) => {
-  if (msg.type === "ENEMY_SORTING_TOGGLE") {
-    if (msg.enabled) initEnemySorting();
-    else removeEnemySorting();
-  }
-});
-
-browser.storage.onChanged.addListener((changes) => {
-  if (changes[ENEMY_SORTING_STORAGE_KEY]) {
-    if (changes[ENEMY_SORTING_STORAGE_KEY].newValue) initEnemySorting();
-    else removeEnemySorting();
-  }
-});

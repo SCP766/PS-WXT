@@ -1,7 +1,7 @@
 export const storage = {
   async get<T = unknown>(key: string): Promise<T | undefined> {
     const result = await browser.storage.local.get(key);
-    return result[key];
+    return result[key] as T | undefined;
   },
 
   async set<T = unknown>(key: string, value: T): Promise<void> {

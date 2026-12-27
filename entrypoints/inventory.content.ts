@@ -1,17 +1,11 @@
-import { storage } from "@/src/utility/storage";
-import { initPmcCalc } from "@/src/features/pmc-calc/content-scripts/pmc-calc";
+import { gamePage } from "@/src/utility/game-pages";
 
 export default defineContentScript({
-  matches: [
-    "*://prisonstruggle.com/inventory.php",
-    "*://jailstruggle.com/inventory.php",
-  ],
+  matches: gamePage("inventory.php"),
   async main() {
-    async function setup(): Promise<void> {
-        const enabled = await storage.get<boolean>("pmcCalcEnabled");
-  if (!enabled) return;
-  initPmcCalc();
-}
-    setup();
+    const { setup } = await import(
+      "@/src/features/pmc-calc/content-scripts/pmc-calc"
+    );
+    await setup();
   },
 });

@@ -8,7 +8,7 @@ export default defineBackground(() => {
     if (tabs.length > 0 && typeof tabs[0].id === "number") {
       await browser.scripting.executeScript({
         target: { tabId: tabs[0].id },
-        files: [script],
+        files: [script as ScriptPublicPath],
       });
     }
   };

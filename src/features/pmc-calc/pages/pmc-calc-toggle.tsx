@@ -1,43 +1,10 @@
-import { useEffect, useState } from "react";
-import { PSCheckbox } from "@/src/components/checkbox";
-import { storage } from "@/src/utility/storage";
+import { PSFeatureToggle } from "@/src/components/feature-toggle";
 import { PMC_CALC_ENABLED_KEY } from "../constants";
 
-export const PmcCalcToggle = () => {
-  const [enabled, setEnabled] = useState(false);
-
-  useEffect(() => {
-    storage.get<boolean>(PMC_CALC_ENABLED_KEY).then((v) => setEnabled(!!v));
-  }, []);
-
-  const toggle = async (value: boolean): Promise<void> => {
-    setEnabled(value);
-    await storage.set(PMC_CALC_ENABLED_KEY, value);
-    await browser.runtime.sendMessage({
-      type: "PMC_CALC_TOGGLE",
-      enabled: value,
-    });
-  };
-  const openOptionsPage = () => {
-    const url = browser.runtime.getURL("/options.html#/pmc-calc");
-    browser.tabs.create({ url });
-  };
-  return (
-    <div className="px-3 space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center">
-          <span className="mr-[8px] cursor-pointer" onClick={openOptionsPage}>
-            ⚙️
-          </span>
-          <h2 className="text-sm font-prison text-[#96926f] cursor-default">
-            PMC Calc
-          </h2>
-        </div>
-        <PSCheckbox
-          checked={enabled}
-          onChange={(e) => toggle(e.target.checked)}
-        />
-      </div>
-    </div>
-  );
-};
+export const PmcCalcToggle = () => (
+  <PSFeatureToggle
+    label="PMC Calc"
+    storageKey={PMC_CALC_ENABLED_KEY}
+    settingsRoute="/pmc-calc"
+  />
+);
