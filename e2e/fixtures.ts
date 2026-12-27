@@ -26,22 +26,20 @@ interface Extension {
   open: (path: string) => Promise<Page>;
   store: (items: Stored) => Promise<void>;
   stored: () => Promise<Stored>;
+  /** The game pages the extension runs on, from its manifest. */
+  gamePages: () => Promise<string[]>;
 }
 
 interface Fixtures {
   extension: Extension;
-  /** Every POST the game received, as "host/path body". */
-  posts: string[];
 }
 
 export const test = base.extend<Fixtures>({
-  posts: async ({}, use) => use([]),
-
   // A new browser profile per test, with the game's sites answered locally.
   // Starting and closing it is slow on a busy computer, so that has its own
   // time limit and doesn't use up the test's.
   context: [
-    async ({ posts }, use) => {
+    async ({}, use) => {
       const context = await chromium.launchPersistentContext("", {
         channel: "chromium",
         args: [
@@ -52,11 +50,7 @@ export const test = base.extend<Fixtures>({
       await context.route(
         (url) => url.protocol.startsWith("http"),
         (route) => {
-          const request = route.request();
-          const { host, pathname } = new URL(request.url());
-          if (request.method() === "POST") {
-            posts.push(`${host}${pathname} ${request.postData()}`);
-          }
+          const { pathname } = new URL(route.request().url());
           return pathname.endsWith(".php")
             ? route.fulfill({
                 contentType: "text/html",
@@ -83,6 +77,12 @@ export const test = base.extend<Fixtures>({
       store: (items) =>
         storage.evaluate((i) => chrome.storage.local.set(i), items),
       stored: () => storage.evaluate(() => chrome.storage.local.get()),
+      gamePages: () =>
+        storage.evaluate(() =>
+          (chrome.runtime.getManifest().content_scripts ?? []).flatMap(
+            (script) => script.matches ?? [],
+          ),
+        ),
     });
   },
 });

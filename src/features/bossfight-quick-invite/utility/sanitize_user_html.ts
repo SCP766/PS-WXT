@@ -7,7 +7,7 @@ const GAME_URL = "https://prisonstruggle.com/";
  * Keeps how it looks, drops anything that could run code, and makes its URLs
  * absolute so images also load on the extension's own pages.
  */
-export function sanitizeUserHtml(html: string, baseUrl = GAME_URL): string {
+export function sanitizeUserHtml(html: string): string {
   const clean = DOMPurify.sanitize(html, {
     ALLOWED_TAGS: [
       "a", "b", "br", "div", "em", "font", "i", "img", "s", "small", "span",
@@ -24,8 +24,8 @@ export function sanitizeUserHtml(html: string, baseUrl = GAME_URL): string {
   for (const attribute of ["src", "href"]) {
     body.querySelectorAll(`[${attribute}]`).forEach((element) => {
       const value = element.getAttribute(attribute) ?? "";
-      if (URL.canParse(value, baseUrl)) {
-        element.setAttribute(attribute, new URL(value, baseUrl).href);
+      if (URL.canParse(value, GAME_URL)) {
+        element.setAttribute(attribute, new URL(value, GAME_URL).href);
       } else {
         element.removeAttribute(attribute);
       }

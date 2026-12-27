@@ -28,7 +28,7 @@
 
 <br />
 
-<img src="docs/images/popup.png" alt="The popup, with a switch for each of the five features" width="275" />
+<img src="docs/images/popup.png" alt="The popup, with a switch for each feature. The two features now built into the game are greyed out" width="275" />
 
 <br />
 <br />
@@ -39,15 +39,18 @@
 
 ## Features
 
-Switch each one on from the popup. Changes apply right away, with no refresh.
+Switch them on from the popup. Changes apply right away, with no refresh.
 
 |     | Feature | Where | What it does |
 | :-: | --- | --- | --- |
 | 🔍 | **Shady Hints** | `buydrugs.php` | Shows the answer under each drug clue. Comes with 119 clues, and you can add, edit, import and export your own. |
 | 🧮 | **PMC Calc** | `inventory.php` | Pick how many of each item to sell and see the total awake and points, at your own rate. |
 | 📋 | **Enemy Sorting** | `peeps.php` | Sort your enemy list by any column, mark targets to keep them on top, and hide the ones you can't attack. |
-| ⚔️ | **Bossfight Invite Manager** | `boss.php` | Save players as you invite them, then invite your regular crew in one click. Favourites stay on top. |
-| 🚌 | **Boss Quick Travel** | `boss.php` | Turns the Police Bus link into instant travel to the boss's prison. |
+
+**Retired:** Boss Quick Travel and Bossfight Invite Manager, because the game now
+has both built in. Their switches stay in the popup, locked off. The players you
+saved are still listed in the settings, with their IDs, so you can add them to a
+Guest List in the game.
 
 ## Install
 

@@ -47,11 +47,10 @@ const features = [
     name: "Bossfight Invite Manager",
     page: "boss.php",
     description:
-      "Adds a Save & Invite button to boss fights so you can quickly re-invite your regular crew. Manage, reorder, and favourite saved users from the settings page.",
+      "Retired: the game now has Guest Lists for saving players and inviting them, so the extension no longer changes the boss page. The switch stays in the popup, but is locked off.",
     steps: [
-      "Enable Bossfight Invite Manager from the popup.",
-      "Navigate to boss.php and type a user ID — click Save & Invite to save them.",
-      "Saved users appear in a table below the invite form. Use the settings page to reorder or favourite them.",
+      "Open the Bossfight Invite Manager settings page to see the players you saved and their IDs.",
+      "In the game, go to Boss Fights, open Guest Lists, and add those IDs to a list.",
     ],
   },
   {
@@ -59,11 +58,9 @@ const features = [
     name: "Boss Quick Travel",
     page: "boss.php",
     description:
-      "Replaces the links on the boss fight page with instant travel — no redirect to bus.php required.",
+      "Retired: the game now has quick travel built in, so the extension no longer changes the bus link. The switch stays in the popup, but is locked off.",
     steps: [
-      "Enable Boss Quick Travel from the popup.",
-      "Navigate to boss.php — any Police Bus link will turn green.",
-      "Click it to instantly travel to that prison and reload the page.",
+      "Nothing to turn on. Use the game's own quick travel on boss.php.",
     ],
   },
 ];
@@ -78,16 +75,20 @@ const faqs = [
     a: "Only clues in your list get an answer. Check the Shady Hints settings page: if the clue is missing, add it, and if the list is empty, import a clue file.",
   },
   {
-    q: "Saved boss users lost their images.",
-    a: "This can happen with users saved before the image URL migration was added. Remove and re-save the affected users on boss.php.",
-  },
-  {
     q: "Does this work on jailstruggle.com too?",
     a: "Yes — all features are matched against both prisonstruggle.com and jailstruggle.com.",
   },
 ];
 
 const changelog = [
+  {
+    version: "1.3.0",
+    date: "2026-12-27",
+    changes: [
+      "Boss Quick Travel and Bossfight Invite Manager are retired, because the game now has both built in. Their switches stay in the popup, locked off.",
+      "The players you saved are kept, and their settings page now shows their IDs so you can add them to a Guest List.",
+    ],
+  },
   {
     version: "1.2.1",
     date: "2026-12-27",
